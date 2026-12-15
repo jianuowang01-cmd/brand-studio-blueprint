@@ -11,6 +11,8 @@
 [![配套 NLU 引擎](https://img.shields.io/badge/配套开源引擎-ember--nlu--kit-f59e0b.svg)](https://github.com/jianuowang01-cmd/ember-nlu-kit)
 [![交互式蓝图](https://img.shields.io/badge/在线浏览-交互式架构蓝图-7c3aed.svg)](https://jianuowang01-cmd.github.io/brand-studio-blueprint/docs/)
 
+> **起因**：日常工作文档和零散资料实在太多了，每次来回翻找非常耗时，所以搭建了这个纯静态的多 Agent 工作台，把检索、整理和出简报都收拢到了一个地方。
+>
 > **配套可运行 NLU 引擎**：如果你想直接复用本架构底层的五层轻量 NLU 引擎源码与在线试验台，请查看 [**`ember-nlu-kit`**](https://github.com/jianuowang01-cmd/ember-nlu-kit)。  
 > **在线交互式蓝图**：打开 [**交互式架构蓝图浏览页**](https://jianuowang01-cmd.github.io/brand-studio-blueprint/docs/)（零外部依赖，支持中英文一键切换）。
 

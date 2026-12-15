@@ -10,6 +10,8 @@ English | [简体中文](./README.zh-CN.md)
 [![NLU Engine](https://img.shields.io/badge/NLU%20Engine-ember--nlu--kit-f59e0b.svg)](https://github.com/jianuowang01-cmd/ember-nlu-kit)
 [![Interactive Blueprint](https://img.shields.io/badge/Interactive-Blueprint%20Viewer-7c3aed.svg)](https://jianuowang01-cmd.github.io/brand-studio-blueprint/docs/)
 
+> **Why I built this**: I had way too many scattered work documents and assets to dig through every day, so I built a self-contained static workspace powered by multiple lightweight AI agents to keep everything searchable in one place.
+>
 > **Companion Open-Source NLU Engine**: Looking for the runnable 5-layer lightweight NLU code & live playground behind this workspace? See [**`ember-nlu-kit`**](https://github.com/jianuowang01-cmd/ember-nlu-kit).  
 > **Interactive Visual Guide**: Open the [**Interactive Blueprint Viewer**](https://jianuowang01-cmd.github.io/brand-studio-blueprint/docs/) (zero CDN dependencies, EN/ZH toggle).
 
