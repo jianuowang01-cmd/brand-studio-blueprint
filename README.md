@@ -220,9 +220,10 @@ Deep dive: [`docs/deployment-and-evolution.md`](./docs/deployment-and-evolution.
 
 This repository ships with a ready-to-use, extensible **Agent Skill** ([`SKILL.md`](./.agents/skills/data-sync/SKILL.md), bilingual EN/ZH) compatible with Antigravity and Agent-Skill-aware coding assistants. Copy `.agents/skills/data-sync/` into any static workspace repository to standardize data uploads and deployments:
 
-- **Zero Garbled Text (`scripts/ingest_utf8_json.py`)**: Auto-detects `UTF-8-SIG`, `UTF-8`, and `GB18030` (Windows/macOS Excel CSV exports), outputs clean UTF-8 JSON, and prints the short SHA-256 `?v=<hash>` for cache busting.
-- **Pre-Publish Hygiene (`scripts/pre_publish_audit.py`)**: Checks UTF-8 integrity (no `U+FFFD` garbled characters), validates all `.json` datasets, warns on oversized `index.html`, and blocks leaked local paths or custom private terms.
-- **Approval-First & Extensible**: Enforces local validation and explicit user approval before any `git commit` or `git push`, with clean slots to plug in future update methods (e.g., `.xlsx` or scheduled remote sync).
+- **Safe Single-Platform Incremental Merge (`scripts/merge_dataset.py`)**: Auto-transcodes `UTF-8-SIG` / `UTF-8` / `GB18030`, normalizes platform URLs (including Instagram `/<user>/reel/<ID>/` paths), deduplicates strictly by unique page ID (same content on a different date/page is added cleanly), preserves all untouched platforms, backs up to temp dir, and writes atomically.
+- **Overwrite-Protected Standalone Converter (`scripts/ingest_utf8_json.py`)**: Refuses to overwrite existing non-empty JSON datasets unless `--force-replace` is passed, uses atomic writes, and prints the short SHA-256 `?v=<hash>`.
+- **Pre-Publish Safety Gate (`scripts/pre_publish_audit.py`)**: Checks UTF-8 integrity (no `U+FFFD`), validates JSON syntax & multi-platform schema (`--dataset`), blocks duplicate unique page IDs and accidental row/platform drops vs. `git HEAD`, and blocks leaked local paths or private terms.
+- **Approval-First & Extensible**: Enforces local validation and explicit user approval before any `git commit` or `git push`, with clean slots to plug in future update methods.
 
 ---
 
@@ -235,9 +236,10 @@ brand-studio-blueprint/
 ├── LICENSE                            # MIT License
 ├── .agents/
 │   └── skills/
-│       └── data-sync/                 # Reusable bilingual Agent Skill (UTF-8 ingest, audit & safe deploy)
+│       └── data-sync/                 # Reusable bilingual Agent Skill (safe incremental merge, audit & deploy)
 │           ├── SKILL.md
 │           ├── scripts/
+│           │   ├── merge_dataset.py
 │           │   ├── ingest_utf8_json.py
 │           │   └── pre_publish_audit.py
 │           └── references/

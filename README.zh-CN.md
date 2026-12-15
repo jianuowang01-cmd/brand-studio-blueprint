@@ -221,9 +221,10 @@ flowchart LR
 
 本仓库内置了一套中英双语、可扩展的 **Agent Skill**（[`SKILL.md`](./.agents/skills/data-sync/SKILL.md)），专门用于后续的数据上传、转码校验与安全发布（兼容 Antigravity 等支持 Skill 的 AI 助手）。将 `.agents/skills/data-sync/` 复制到任意纯静态工作台仓库即可直接使用：
 
-- **防乱码自动转码入库（`scripts/ingest_utf8_json.py`）**：自动识别 `UTF-8-SIG`、`UTF-8` 和 `GB18030`（解决 Excel 导出 CSV 中文乱码），输出标准无 BOM 的 UTF-8 JSON，并打印 `?v=<hash>` 防缓存版本号。
-- **发布前自动体检与防泄露扫描（`scripts/pre_publish_audit.py`）**：检查全部文本 UTF-8 完整性（零 `U+FFFD` 乱码符）、校验所有 JSON 语法、监控首页体积，并拦截本机路径或自定义敏感词。
-- **审批门禁 + 可长期扩展**：强制先在本地完成校验并汇报摘要、批准后再推送；目录内预留了扩展位，后续有新的更新方式（如直接导 `.xlsx` 或定时抓取同步）可直接往里追加。
+- **单平台安全增量合并（`scripts/merge_dataset.py`）**：自动识别 `UTF-8-SIG / UTF-8 / GB18030`，规范化各平台链接（兼容 Instagram `/<用户名>/reel/<ID>/` 路径），严格按唯一页面 ID 去重（相同内容不同日期/新页面正常新增），100% 保留其余平台历史数据与封面，带 `--dry-run` 预演、自动备份与原子写入。
+- **防覆盖独立转码器（`scripts/ingest_utf8_json.py`）**：默认拒绝覆盖已存在的非空 JSON（除非显式传 `--force-replace`），采用原子写入并打印 `?v=<hash>`。
+- **发布前强制安全门禁（`scripts/pre_publish_audit.py`）**：检查全部文本 UTF-8 完整性（零 `U+FFFD`）、校验 JSON 与多平台 Schema（`--dataset`）、拦截重复唯一页面 ID 及相对 `git HEAD` 的总条数/单平台骤降，并拦截本机路径或自定义敏感词。
+- **审批门禁 + 可长期扩展**：强制先在本地完成校验并汇报摘要、批准后再推送；目录内预留了扩展位方便接入新更新方式。
 
 ---
 
@@ -236,9 +237,10 @@ brand-studio-blueprint/
 ├── LICENSE                            # MIT 开源协议
 ├── .agents/
 │   └── skills/
-│       └── data-sync/                 # 可复用双语数据更新与部署 Skill（防乱码转码、体检、审批推送）
+│       └── data-sync/                 # 可复用双语数据更新与部署 Skill（增量合并、防覆盖、安全门禁）
 │           ├── SKILL.md
 │           ├── scripts/
+│           │   ├── merge_dataset.py
 │           │   ├── ingest_utf8_json.py
 │           │   └── pre_publish_audit.py
 │           └── references/
