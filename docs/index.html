@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brand Studio Blueprint — Interactive Workspace Architecture</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb;
+      --primary-fg: #ffffff; --ok: #16a34a; --accent: #7c3aed; --sec: #f1f5f9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120; --card: #111827; --border: #1f2937;
+        --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6;
+        --primary-fg: #ffffff; --ok: #22c55e; --accent: #a78bfa; --sec: #1e293b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 26px 18px 56px; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-size: 12px; font-weight: 700; color: var(--primary); display: inline-flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); display: inline-block; }
+    h1 { margin: 4px 0; font-size: 24px; letter-spacing: -0.02em; }
+    .sub { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 680px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, a.btn {
+      text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+      transition: border-color 140ms, background 140ms, color 140ms;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .grid { display: grid; gap: 12px; }
+    .cols-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .cols-4 { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); }
+    .box {
+      padding: 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; gap: 5px; cursor: pointer; text-align: left; color: var(--text);
+      transition: border-color 150ms, transform 150ms, box-shadow 150ms;
+    }
+    .box:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .box.selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 26%, transparent); }
+    .box-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--sec); color: var(--muted); font-weight: 600; }
+    .pill.ok { color: var(--ok); }
+    .pill.pri { color: var(--primary); }
+    .desc { font-size: 12.5px; color: var(--muted); }
+    .metric-row { display: flex; flex-direction: column; gap: 10px; }
+    .bar-track { height: 10px; border-radius: 999px; background: var(--sec); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .bar-fill.ok { background: var(--ok); }
+    .stat-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .flow-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .step-chip { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-size: 12.5px; font-weight: 600; }
+    .step-arrow { color: var(--muted); font-weight: 700; }
+    .inspector { border-left: 3px solid var(--primary); padding-left: 12px; }
+    .inspector strong { font-size: 14px; display: block; margin-bottom: 4px; }
+    .inspector p { margin: 0; font-size: 13px; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow"><span class="dot"></span> <span id="t-eyebrow"></span></div>
+        <h1 id="t-title"></h1>
+        <p class="sub" id="t-sub"></p>
+      </div>
+      <div class="bar">
+        <button id="langBtn" class="btn" type="button">中文 / EN</button>
+        <a class="btn" href="https://github.com/jianuowang01-cmd/brand-studio-blueprint" target="_blank" rel="noreferrer">GitHub Repo</a>
+        <a class="btn" href="https://jianuowang01-cmd.github.io/ember-nlu-kit/demo/" target="_blank" rel="noreferrer">Ember NLU Demo ↗</a>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabBar"></nav>
+
+    <!-- Panel 1: System Panorama -->
+    <section class="card" data-panel="panorama">
+      <strong id="p1-title"></strong>
+      <div class="grid cols-4" id="p1-grid"></div>
+      <div class="inspector">
+        <strong id="insp-title"></strong>
+        <p id="insp-body"></p>
+      </div>
+    </section>
+
+    <!-- Panel 2: Multi-Agent State Machine -->
+    <section class="card hidden" data-panel="fsm">
+      <strong id="p2-title"></strong>
+      <div class="flow-strip" id="p2-strip"></div>
+      <div class="grid cols-3" id="p2-states"></div>
+    </section>
+
+    <!-- Panel 3: Performance 14MB -> 153KB -->
+    <section class="card hidden" data-panel="perf">
+      <strong id="p3-title"></strong>
+      <div class="grid cols-2">
+        <div class="metric-row" id="p3-bars"></div>
+        <div class="grid" id="p3-pillars"></div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Deployment & Data Evolution -->
+    <section class="card hidden" data-panel="deploy">
+      <strong id="p4-title"></strong>
+      <div class="grid cols-3" id="p4-stages"></div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = {
+      en: {
+        eyebrow: "Brand Studio Blueprint · Static Multi-Agent Architecture",
+        title: "A Complete Static Workspace Built with Multiple AI Agents",
+        sub: "Explore how a zero-backend, zero-login static site combines Shadow DOM isolation, 5-layer NLU routing, deterministic specialist agents, lazy JSON chunking (14 MB -> 153 KB), and on-demand offline HTML export.",
+        tabs: [
+          ["panorama", "1. System Panorama"],
+          ["fsm", "2. Agent Orchestration & FSM"],
+          ["perf", "3. Performance (14MB -> 153KB)"],
+          ["deploy", "4. Low-Risk Deployment & Evolution"]
+        ],
+        p1Title: "Click any architectural subsystem to inspect its responsibilities:",
+        p1Nodes: [
+          { id: "shell", title: "Main App Shell", pill: "~153 KB", desc: "Top nav, hash router, zero-flicker feature flags, brand utility kit & client PDF export.", detail: "Serves as the fast-loading container. Keeps brand kits (colors, typography, logos, email signatures) immediately interactive while heavy datasets stay externalized." },
+          { id: "shadow", title: "Shadow DOM Workspace", pill: "Isolated CSS", desc: "Mounts multi-turn chat & report UI inside attachShadow() with zero style collision.", detail: "Prevents complex conversational UI rules from bleeding into the host studio layout. Cross-boundary controls read shared config or explicit document IDs." },
+          { id: "nlu", title: "Ember NLU + Firewall", pill: "0ms Primary", desc: "Tier 1 Edge AI -> Tier 2 Browser AI -> Tier 3 Deterministic Rules -> Strict Intent JSON.", detail: "Extracted into the open-source ember-nlu-kit repository. Deterministic local rules run first in 0ms; semantic AI only assists open colloquial queries under a 2500ms budget." },
+          { id: "agents", title: "Specialist Agents", pill: "0% Hallucination", desc: "Catalog, Content Archive, Competitor Radar, Hooks, Storyboard, Templates & Analytics.", detail: "Every factual response queries real versioned JSON chunks deterministically, renders [1][2] safeUrl() citations, and transparently flags coverage gaps." }
+        ],
+        p2Title: "Deterministic Conversation Lifecycle (XState Pattern):",
+        p2Steps: ["User Input (@agent / /brief)", "EmberNLU (0ms Rules First)", "Intent JSON Firewall", "Race-Safe Lazy JSON Fetch", "State Machine Output"],
+        p2States: [
+          { title: "clarify · Ambiguity Guard", pill: "NFKC Safe", desc: "Pauses on shorthand like 500 or fullwidth ５００, shows candidate buttons, and safely replaces tokens without looping." },
+          { title: "review · Grounded Report Card", pill: "Multi-Agent", desc: "Combines verified evidence across agents with [1][2] citations, gap warnings, next-step hints, and 5-way drill-down chips." },
+          { title: "direct / empty · Scoped Views", pill: "Transparent", desc: "Single-module queries render hits immediately; zero-hit queries list exact missing dimensions instead of inventing answers." }
+        ],
+        p3Title: "Single-File Prototype -> Chunked Static Production Site (-98.9% Initial HTML):",
+        p3Bars: [
+          { label: "Before: Single-File HTML (Inline Data + Base64 Covers)", val: "14.03 MB", pct: 100, ok: false },
+          { label: "After: Chunked Static HTML Entrypoint", val: "153 KB (-98.9%)", pct: 2, ok: true },
+          { label: "Before: Main Script Blocked Behind Inline Tables", val: "1.46 MB", pct: 68, ok: false },
+          { label: "After: Externalized App JS + On-Demand Data", val: "628 KB", pct: 29, ok: true }
+        ],
+        p3Pillars: [
+          { title: "Race-Safe Lazy Store (getTable + seq)", desc: "Fetches /data/*.json?v=hash on first query, discards stale callbacks on rapid tab switches, and evicts failed reads so retries succeed." },
+          { title: "Native Image Lazy Loading", desc: "Moves hundreds of base64 thumbnails out of HTML into immutable CDN assets with native loading='lazy'." },
+          { title: "On-Demand Offline HTML Packager", desc: "Never slows down online visits. Fetches offline-shell + fresh JSON chunks and builds a safe escaped HTML Blob ONLY when clicking Download." }
+        ],
+        p4Title: "Zero-Backend Hosting & Three-Stage Evolution:",
+        p4Stages: [
+          { title: "Stage 1 · Private Static Launch", pill: "$0 / Zero Ops", desc: "Store code + /data/*.json in a Private Git repo connected to Cloudflare Pages. Optional Cloudflare Access adds email OTP login in minutes." },
+          { title: "Stage 2 · Daily Data Refresh", pill: "Atomic Git Push", desc: "Run offline or scheduled scripts to validate & update /data/*.json. Pushing to GitHub auto-deploys globally in ~30 seconds with instant rollback." },
+          { title: "Stage 3 · Enterprise AI Upgrade", pill: "1-Line Config", desc: "Set apiEndpoint: '/api/nlu' in config.js to connect Cloudflare Workers AI or an internal corporate gateway without changing frontend business logic." }
+        ]
+      },
+      zh: {
+        eyebrow: "Brand Studio Blueprint · 纯静态多 Agent 工作台架构",
+        title: "一套完全基于纯静态架构的多 AI Agent 品牌工作台蓝图",
+        sub: "交互式查看如何用纯静态文件组合 Shadow DOM 隔离、五层轻量 NLU、确定性专职 Agent、按需 JSON 分片（14 MB → 153 KB）以及点击时才拼装的离线 HTML 导出。",
+        tabs: [
+          ["panorama", "1. 系统全景图"],
+          ["fsm", "2. 多 Agent 编排与状态机"],
+          ["perf", "3. 性能重构（14MB → 153KB）"],
+          ["deploy", "4. 低风险部署与演进路线"]
+        ],
+        p1Title: "点击下方任意核心子系统，查看职责与工程设计细节：",
+        p1Nodes: [
+          { id: "shell", title: "主应用壳体", pill: "~153 KB", desc: "顶部导航、Hash 路由、零闪烁功能开关、品牌视觉套件与纯前端 PDF 导出。", detail: "保证极速首屏加载：色卡、字体、Logo、邮件签名等工具立即可用，重型数据集全部剥离为按需静态分片。" },
+          { id: "shadow", title: "Shadow DOM 隔离工作区", pill: "样式零冲突", desc: "通过 attachShadow() 挂载多轮对话与报告界面，与主壳体样式完全隔离。", detail: "防止复杂对话和报告卡片的 CSS 污染品牌主页面；跨边界开关通过共享配置或显式 document ID 安全读取。" },
+          { id: "nlu", title: "Ember NLU + 防火墙", pill: "0ms 主力", desc: "Tier 1 边缘 AI → Tier 2 浏览器 AI → Tier 3 本地规则 → 严格 Intent JSON。", detail: "核心引擎已抽离开源为 ember-nlu-kit。本地确定性规则永远先跑 0ms；语义模型仅在开放口语下按需触发，且受 2500ms 超时预算保护。" },
+          { id: "agents", title: "确定性专职 Agent", pill: "零幻觉查证", desc: "产品库、历史内容、竞品雷达、开场钩子、拍摄分镜、模板与本地用量统计。", detail: "所有事实回答均基于版本化 JSON 分片确定性检索，附带 safeUrl() 原文引用编号 [1][2]，并显式提示数据缺口。" }
+        ],
+        p2Title: "确定性对话生命周期（XState 状态机模式）：",
+        p2Steps: ["用户输入（@模块 / /brief）", "EmberNLU（0ms 规则先行）", "Intent JSON 防火墙", "防竞态按需拉取 JSON", "状态机分支输出"],
+        p2States: [
+          { title: "clarify · 歧义澄清守卫", pill: "全角安全", desc: "遇到 500 或全角 ５００ 等模糊简称时暂停检索，弹出候选按钮，点击后通过 NFKC 安全替换重查，绝不死循环。" },
+          { title: "review · 综合报告卡片", pill: "多 Agent 汇总", desc: "分组展示各模块核验后的真实条目，附带 [1][2] 原文来源、缺口提醒、下一步建议和五联深挖按钮。" },
+          { title: "direct / empty · 直达或空态", pill: "缺口透明", desc: "单领域查询直接返回命中列表；无结果时清晰列出缺失维度与放宽建议，绝不编造。" }
+        ],
+        p3Title: "单文件 HTML 原型 → 静态分片生产架构（首页体积直降 98.9%）：",
+        p3Bars: [
+          { label: "优化前：单文件 HTML（内联数据 + Base64 封面）", val: "14.03 MB", pct: 100, ok: false },
+          { label: "优化后：静态分片首页 HTML 壳体", val: "153 KB (-98.9%)", pct: 2, ok: true },
+          { label: "优化前：主程序被巨量内联数据阻塞", val: "1.46 MB", pct: 68, ok: false },
+          { label: "优化后：独立主程序 JS + 按需拉取数据", val: "628 KB", pct: 29, ok: true }
+        ],
+        p3Pillars: [
+          { title: "防竞态按需缓存（getTable + seq）", desc: "首次查询才拉取 /data/*.json?v=hash；快速切换标签时自动丢弃过期回调；失败请求自驱逐确保重试有效。" },
+          { title: "图片外部化与原生懒加载", desc: "将数百张 Base64 封面图移出首页，改为外部静态文件 + loading='lazy' 与永久不可变 CDN 缓存。" },
+          { title: "离线 HTML 按需拼装器", desc: "日常在线访问零负担；仅在点击「下载离线版」时才并发拉取离线壳与最新 JSON，转义后实时生成可下载 Blob。" }
+        ],
+        p4Title: "零后端独立托管与三阶段平滑演进：",
+        p4Stages: [
+          { title: "阶段 1 · 私有静态上线", pill: "0 成本 / 零运维", desc: "代码与 /data/*.json 存放在 Private Git 仓库，接入 Cloudflare Pages 自动发布；可选 Cloudflare Access 开启邮箱验证码门禁。" },
+          { title: "阶段 2 · 数据持续更新", pill: "Git 原子发布", desc: "通过本地/定时脚本校验并更新 /data/*.json，git push 后 30 秒全球自动生效，支持随时一键回滚。" },
+          { title: "阶段 3 · 平滑升级企业 AI", pill: "改一行配置", desc: "在 config.js 填入 apiEndpoint: '/api/nlu' 即可无缝接入 Cloudflare Workers AI 或企业内部网关，前端业务代码一行不改。" }
+        ]
+      }
+    };
+
+    let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    let activeTab = "panorama";
+    let selectedNodeId = "shell";
+
+    function render() {
+      const d = DATA[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.getElementById("t-eyebrow").textContent = d.eyebrow;
+      document.getElementById("t-title").textContent = d.title;
+      document.getElementById("t-sub").textContent = d.sub;
+
+      const tabBar = document.getElementById("tabBar");
+      tabBar.innerHTML = "";
+      d.tabs.forEach(([id, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn" + (activeTab === id ? " active" : "");
+        b.textContent = label;
+        b.onclick = () => { activeTab = id; render(); };
+        tabBar.appendChild(b);
+      });
+
+      document.querySelectorAll("[data-panel]").forEach((el) => {
+        el.classList.toggle("hidden", el.getAttribute("data-panel") !== activeTab);
+      });
+
+      // Panel 1
+      document.getElementById("p1-title").textContent = d.p1Title;
+      const p1Grid = document.getElementById("p1-grid");
+      p1Grid.innerHTML = "";
+      d.p1Nodes.forEach((n) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "box" + (selectedNodeId === n.id ? " selected" : "");
+        btn.innerHTML = `<div class="box-head"><span>${n.title}</span><span class="pill pri">${n.pill}</span></div><div class="desc">${n.desc}</div>`;
+        btn.onclick = () => { selectedNodeId = n.id; render(); };
+        p1Grid.appendChild(btn);
+      });
+      const sel = d.p1Nodes.find((n) => n.id === selectedNodeId) || d.p1Nodes[0];
+      document.getElementById("insp-title").textContent = sel.title;
+      document.getElementById("insp-body").textContent = sel.detail;
+
+      // Panel 2
+      document.getElementById("p2-title").textContent = d.p2Title;
+      document.getElementById("p2-strip").innerHTML = d.p2Steps
+        .map((s) => `<span class="step-chip">${s}</span>`)
+        .join(`<span class="step-arrow">→</span>`);
+      document.getElementById("p2-states").innerHTML = d.p2States
+        .map((s) => `<div class="box"><div class="box-head"><span>${s.title}</span><span class="pill ok">${s.pill}</span></div><div class="desc">${s.desc}</div></div>`)
+        .join("");
+
+      // Panel 3
+      document.getElementById("p3-title").textContent = d.p3Title;
+      document.getElementById("p3-bars").innerHTML = d.p3Bars
+        .map((b) => `<div><div class="stat-head"><span>${b.label}</span><span>${b.val}</span></div><div class="bar-track"><div class="bar-fill ${b.ok ? "ok" : ""}" style="width:${b.pct}%"></div></div></div>`)
+        .join("");
+      document.getElementById("p3-pillars").innerHTML = d.p3Pillars
+        .map((p) => `<div class="box"><div class="box-head"><span>${p.title}</span></div><div class="desc">${p.desc}</div></div>`)
+        .join("");
+
+      // Panel 4
+      document.getElementById("p4-title").textContent = d.p4Title;
+      document.getElementById("p4-stages").innerHTML = d.p4Stages
+        .map((s) => `<div class="box"><div class="box-head"><span>${s.title}</span><span class="pill ok">${s.pill}</span></div><div class="desc">${s.desc}</div></div>`)
+        .join("");
+    }
+
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "zh" ? "en" : "zh";
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
