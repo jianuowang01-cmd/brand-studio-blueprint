@@ -216,6 +216,16 @@ Deep dive: [`docs/deployment-and-evolution.md`](./docs/deployment-and-evolution.
 
 ---
 
+## 6. Reusable AI Data Sync & Deploy Skill (`.agents/skills/data-sync`)
+
+This repository ships with a ready-to-use, extensible **Agent Skill** ([`SKILL.md`](./.agents/skills/data-sync/SKILL.md), bilingual EN/ZH) compatible with Antigravity and Agent-Skill-aware coding assistants. Copy `.agents/skills/data-sync/` into any static workspace repository to standardize data uploads and deployments:
+
+- **Zero Garbled Text (`scripts/ingest_utf8_json.py`)**: Auto-detects `UTF-8-SIG`, `UTF-8`, and `GB18030` (Windows/macOS Excel CSV exports), outputs clean UTF-8 JSON, and prints the short SHA-256 `?v=<hash>` for cache busting.
+- **Pre-Publish Hygiene (`scripts/pre_publish_audit.py`)**: Checks UTF-8 integrity (no `U+FFFD` garbled characters), validates all `.json` datasets, warns on oversized `index.html`, and blocks leaked local paths or custom private terms.
+- **Approval-First & Extensible**: Enforces local validation and explicit user approval before any `git commit` or `git push`, with clean slots to plug in future update methods (e.g., `.xlsx` or scheduled remote sync).
+
+---
+
 ## Repository Map
 
 ```text
@@ -223,9 +233,18 @@ brand-studio-blueprint/
 ├── README.md                          # English full architecture blueprint & 5 Mermaid diagrams
 ├── README.zh-CN.md                    # Chinese full architecture blueprint (简体中文)
 ├── LICENSE                            # MIT License
+├── .agents/
+│   └── skills/
+│       └── data-sync/                 # Reusable bilingual Agent Skill (UTF-8 ingest, audit & safe deploy)
+│           ├── SKILL.md
+│           ├── scripts/
+│           │   ├── ingest_utf8_json.py
+│           │   └── pre_publish_audit.py
+│           └── references/
+│               └── cloudflare-pages.md
 └── docs/
     ├── index.html                     # Interactive bilingual Blueprint Viewer (GitHub Pages ready)
-    ├── workspace-modules.md           # Deep dive: All 9 workspace modules (Canvas, Social, Signature, DBs, Usage)
+    ├── workspace-modules.md           # Deep dive: Pluggable workbenches, multi-agent calls & 1-click export
     ├── multi-agent-orchestration.md   # Deep dive: Agent contracts, XState FSM, citations & gaps
     ├── performance-and-offline.md     # Deep dive: 14 MB -> 153 KB chunking, Shadow DOM & offline export
     └── deployment-and-evolution.md    # Deep dive: Private Git + Static Pages + Enterprise migration

@@ -217,6 +217,16 @@ flowchart LR
 
 ---
 
+## 6. 配套可复用数据同步与发布 Skill（`.agents/skills/data-sync`）
+
+本仓库内置了一套中英双语、可扩展的 **Agent Skill**（[`SKILL.md`](./.agents/skills/data-sync/SKILL.md)），专门用于后续的数据上传、转码校验与安全发布（兼容 Antigravity 等支持 Skill 的 AI 助手）。将 `.agents/skills/data-sync/` 复制到任意纯静态工作台仓库即可直接使用：
+
+- **防乱码自动转码入库（`scripts/ingest_utf8_json.py`）**：自动识别 `UTF-8-SIG`、`UTF-8` 和 `GB18030`（解决 Excel 导出 CSV 中文乱码），输出标准无 BOM 的 UTF-8 JSON，并打印 `?v=<hash>` 防缓存版本号。
+- **发布前自动体检与防泄露扫描（`scripts/pre_publish_audit.py`）**：检查全部文本 UTF-8 完整性（零 `U+FFFD` 乱码符）、校验所有 JSON 语法、监控首页体积，并拦截本机路径或自定义敏感词。
+- **审批门禁 + 可长期扩展**：强制先在本地完成校验并汇报摘要、批准后再推送；目录内预留了扩展位，后续有新的更新方式（如直接导 `.xlsx` 或定时抓取同步）可直接往里追加。
+
+---
+
 ## 仓库目录结构
 
 ```text
@@ -224,9 +234,18 @@ brand-studio-blueprint/
 ├── README.md                          # 英文完整架构蓝图与 5 张原生 Mermaid 流程图
 ├── README.zh-CN.md                    # 中文完整架构蓝图（当前文件）
 ├── LICENSE                            # MIT 开源协议
+├── .agents/
+│   └── skills/
+│       └── data-sync/                 # 可复用双语数据更新与部署 Skill（防乱码转码、体检、审批推送）
+│           ├── SKILL.md
+│           ├── scripts/
+│           │   ├── ingest_utf8_json.py
+│           │   └── pre_publish_audit.py
+│           └── references/
+│               └── cloudflare-pages.md
 └── docs/
     ├── index.html                     # 交互式双语架构蓝图浏览页（已适配 GitHub Pages）
-    ├── workspace-modules.md           # 专题：工作台九大板块详解（Canvas / Social / 签名 / 数据库 / 用量）
+    ├── workspace-modules.md           # 专题：可插拔工作台、多 Agent 调用与槽位一键导出
     ├── multi-agent-orchestration.md   # 专题：多 Agent 协作、状态机、引用与缺口机制
     ├── performance-and-offline.md     # 专题：14 MB → 153 KB 分片重构、Shadow DOM 与离线打包
     └── deployment-and-evolution.md    # 专题：私有仓库托管、零风险数据更新与企业工作台演进
