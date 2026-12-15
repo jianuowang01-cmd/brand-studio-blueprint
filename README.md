@@ -218,6 +218,20 @@ brand-studio-blueprint/
     └── deployment-and-evolution.md    # Deep dive: Private Git + Static Pages + Enterprise migration
 ```
 
+## Open-Source Credits & References
+
+The end-to-end chunked static architecture (`14.03 MB → 153 KB`), race-safe lazy data store, Shadow DOM workspace isolation, deterministic-first NLU guard, and on-demand offline HTML bundler were designed and refined directly from real-world workflow bottlenecks.
+
+GitHub open-source projects used in or conceptually inspiring parts of this architecture:
+
+- **Core Building Blocks Used in the Architecture**
+  - [lucaong/minisearch](https://github.com/lucaong/minisearch) (MIT) — Lightweight client-side fuzzy & prefix full-text search for local JSON catalogs.
+  - [statelyai/xstate](https://github.com/statelyai/xstate) (MIT) — Deterministic state-machine modeling for multi-turn flows (`clarify` / `review` / `direct` / `empty`).
+  - [huggingface/transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0) — Optional on-demand browser semantic routing runtime (via `ember-nlu-kit`).
+- **Architectural Inspiration**
+  - [TiddlyWiki/TiddlyWiki5](https://github.com/TiddlyWiki/TiddlyWiki5) (BSD-3-Clause) — Pioneering inspiration for zero-backend, single-file offline-portable personal workspaces.
+  - [aurelio-labs/semantic-router](https://github.com/aurelio-labs/semantic-router) (MIT) — Inspiration for embedding-based intent routing over free-form LLM generation.
+
 ## Related Repositories
 
 - [**`ember-nlu-kit`**](https://github.com/jianuowang01-cmd/ember-nlu-kit) — The runnable, zero-dependency 5-layer lightweight NLU engine extracted from this architecture, complete with interactive playground and automated regression tests.

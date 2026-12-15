@@ -219,6 +219,20 @@ brand-studio-blueprint/
     └── deployment-and-evolution.md    # 专题：私有仓库托管、零风险数据更新与企业工作台演进
 ```
 
+## 开源组件与参考致谢
+
+本蓝图中的静态分片性能重构（`14.03 MB → 153 KB`）、防竞态按需数据缓存、Shadow DOM 样式隔离、确定性优先守卫与按需离线 HTML 打包器，均是在解决真实办公场景与首屏性能瓶颈的过程中逐步设计并优化落地。
+
+架构中实际使用或思路参考的 GitHub 开源项目：
+
+- **架构中使用的核心开源组件**
+  - [lucaong/minisearch](https://github.com/lucaong/minisearch)（MIT）—— 用于前端本地 JSON 目录的轻量模糊/前缀全文检索引擎。
+  - [statelyai/xstate](https://github.com/statelyai/xstate)（MIT）—— 用于驱动多轮对话状态机（`clarify` / `review` / `direct` / `empty`）的状态流转。
+  - [huggingface/transformers.js](https://github.com/huggingface/transformers.js)（Apache-2.0）—— 通过 `ember-nlu-kit` 按需接入的浏览器端语义推理运行时。
+- **架构思路参考**
+  - [TiddlyWiki/TiddlyWiki5](https://github.com/TiddlyWiki/TiddlyWiki5)（BSD-3-Clause）—— 零后端单文件离线便携工作台的经典开源先驱。
+  - [aurelio-labs/semantic-router](https://github.com/aurelio-labs/semantic-router)（MIT）—— 参考了基于向量余弦相似度做确定性意图路由的设计思路。
+
 ## 关联仓库
 
 - [**`ember-nlu-kit`**](https://github.com/jianuowang01-cmd/ember-nlu-kit) — 从本工作台架构中抽离的可运行五层轻量 NLU 引擎（含在线交互试验台、交互式 NLU 架构图与 14 项自动化回归测试）。
