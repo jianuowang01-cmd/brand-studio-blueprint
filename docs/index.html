@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Brand Studio Blueprint — Interactive Workspace Architecture</title>
+  <title>Brand Studio Blueprint — Complete 9-Module Static Workspace</title>
   <style>
     :root {
       --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0;
@@ -22,12 +22,12 @@
       margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.55;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 26px 18px 56px; display: flex; flex-direction: column; gap: 18px; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 26px 18px 56px; display: flex; flex-direction: column; gap: 18px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
     .eyebrow { font-size: 12px; font-weight: 700; color: var(--primary); display: inline-flex; align-items: center; gap: 8px; }
     .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); display: inline-block; }
     h1 { margin: 4px 0; font-size: 24px; letter-spacing: -0.02em; }
-    .sub { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 680px; }
+    .sub { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 700px; }
     .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn, a.btn {
       text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
@@ -38,10 +38,9 @@
     .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .grid { display: grid; gap: 12px; }
+    .grid { display: grid; gap: 11px; }
     .cols-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .cols-3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-    .cols-4 { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
     .box {
       padding: 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
       display: flex; flex-direction: column; gap: 5px; cursor: pointer; text-align: left; color: var(--text);
@@ -50,7 +49,7 @@
     .box:hover { border-color: var(--primary); transform: translateY(-1px); }
     .box.selected { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 26%, transparent); }
     .box-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; }
-    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--sec); color: var(--muted); font-weight: 600; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--sec); color: var(--muted); font-weight: 600; white-space: nowrap; }
     .pill.ok { color: var(--ok); }
     .pill.pri { color: var(--primary); }
     .desc { font-size: 12.5px; color: var(--muted); }
@@ -65,6 +64,7 @@
     .inspector { border-left: 3px solid var(--primary); padding-left: 12px; }
     .inspector strong { font-size: 14px; display: block; margin-bottom: 4px; }
     .inspector p { margin: 0; font-size: 13px; color: var(--muted); }
+    .inspector .meta-line { margin-top: 6px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--primary); }
     .hidden { display: none; }
   </style>
 </head>
@@ -85,17 +85,18 @@
 
     <nav class="tabs" id="tabBar"></nav>
 
-    <!-- Panel 1: System Panorama -->
-    <section class="card" data-panel="panorama">
+    <!-- Panel 1: All 9 Workspace Modules -->
+    <section class="card" data-panel="modules">
       <strong id="p1-title"></strong>
-      <div class="grid cols-4" id="p1-grid"></div>
+      <div class="grid cols-3" id="p1-grid"></div>
       <div class="inspector">
         <strong id="insp-title"></strong>
         <p id="insp-body"></p>
+        <div id="insp-meta" class="meta-line"></div>
       </div>
     </section>
 
-    <!-- Panel 2: Multi-Agent State Machine -->
+    <!-- Panel 2: Multi-Agent Orchestration & FSM -->
     <section class="card hidden" data-panel="fsm">
       <strong id="p2-title"></strong>
       <div class="flow-strip" id="p2-strip"></div>
@@ -121,21 +122,71 @@
   <script>
     const DATA = {
       en: {
-        eyebrow: "Brand Studio Blueprint · Static Multi-Agent Architecture",
+        eyebrow: "Brand Studio Blueprint · Multi-Agent Pluggable Static Framework",
         title: "A Complete Static Workspace Built with Multiple AI Agents",
-        sub: "Explore how a zero-backend, zero-login static site combines Shadow DOM isolation, 5-layer NLU routing, deterministic specialist agents, lazy JSON chunking (14 MB -> 153 KB), and on-demand offline HTML export.",
+        sub: "A framework where multiple specialist Agents invoke pluggable static workbenches — every slot is swappable per team and supports one-click client-side export (SVG, PNG, rich HTML, JSON, PDF, plus whole-app offline HTML; interactions inspired by React Bits).",
         tabs: [
-          ["panorama", "1. System Panorama"],
+          ["modules", "1. Agents -> Pluggable Workbenches"],
           ["fsm", "2. Agent Orchestration & FSM"],
           ["perf", "3. Performance (14MB -> 153KB)"],
           ["deploy", "4. Low-Risk Deployment & Evolution"]
         ],
-        p1Title: "Click any architectural subsystem to inspect its responsibilities:",
+        p1Title: "Click any framework layer or pluggable workbench slot to see how multiple Agents invoke it:",
         p1Nodes: [
-          { id: "shell", title: "Main App Shell", pill: "~153 KB", desc: "Top nav, hash router, zero-flicker feature flags, brand utility kit & client PDF export.", detail: "Serves as the fast-loading container. Keeps brand kits (colors, typography, logos, email signatures) immediately interactive while heavy datasets stay externalized." },
-          { id: "shadow", title: "Shadow DOM Workspace", pill: "Isolated CSS", desc: "Mounts multi-turn chat & report UI inside attachShadow() with zero style collision.", detail: "Prevents complex conversational UI rules from bleeding into the host studio layout. Cross-boundary controls read shared config or explicit document IDs." },
-          { id: "nlu", title: "Ember NLU + Firewall", pill: "0ms Primary", desc: "Tier 1 Edge AI -> Tier 2 Browser AI -> Tier 3 Deterministic Rules -> Strict Intent JSON.", detail: "Extracted into the open-source ember-nlu-kit repository. Deterministic local rules run first in 0ms; semantic AI only assists open colloquial queries under a 2500ms budget." },
-          { id: "agents", title: "Specialist Agents", pill: "0% Hallucination", desc: "Catalog, Content Archive, Competitor Radar, Hooks, Storyboard, Templates & Analytics.", detail: "Every factual response queries real versioned JSON chunks deterministically, renders [1][2] safeUrl() citations, and transparently flags coverage gaps." }
+          {
+            id: "agent-hub", title: "1. Agent Command Hub", pill: "Orchestrator",
+            desc: "Unified command bar with @agent mentions, /commands, and per-role shortcut chips.",
+            detail: "Acts as the workspace front door: accepts free-form bilingual questions or direct shortcuts and routes either to the Shadow DOM Chat or straight to utility tabs like Canvas, Signature, or Usage.",
+            meta: "Pattern: Hash router (#tab) + unified command dispatch"
+          },
+          {
+            id: "canvas", title: "2. Brand Canvas", pill: "Design Kit",
+            desc: "Color swatches (HEX/RGB/CMYK/Pantone), Logo kit, live Type specimen, Flip Business Card SVG export.",
+            detail: "Interactive brand guidelines right in the browser: copy color tokens in 4 formats, test font sizes/weights live, edit front/back business cards, download current side as clean vector SVG, toggle Motion or Focus mode.",
+            meta: "Pattern: Pure client-side SVG generation + zero-latency local config"
+          },
+          {
+            id: "social", title: "3. Social Icons Studio", pill: "PNG + Matrix",
+            desc: "Brand background swatches, WCAG luminance contrast tip, multi-size matrix preview, PNG export.",
+            detail: "Lets operators generate on-brand social avatars without design software: previews icons across a multi-size platform grid, checks contrast luminance automatically, and exports PNGs client-side.",
+            meta: "Pattern: Client Canvas/SVG rasterization + contrast luminance guard"
+          },
+          {
+            id: "signature", title: "4. Email Signature Builder", pill: "Rich HTML",
+            desc: "New Email (full) & Reply (compact) templates, live editing, rich-HTML copy, lazy setup guide.",
+            detail: "Standardizes team email signatures across desktop and web mail clients. Tutorial screenshots live externally and lazy-load only when this tab is opened.",
+            meta: "Pattern: Clipboard rich-HTML builder + lazy-loaded guide assets"
+          },
+          {
+            id: "chat-notes", title: "5. Chat & Optional Notes/PDF", pill: "Shadow DOM",
+            desc: "Isolated multi-turn chat, cited report cards, feature-flagged Notes workspace + pure-JS PDF export.",
+            detail: "Runs inside attachShadow() so complex chat styles never bleed into the studio shell. Powered by ember-nlu-kit + XState; optional Notes tab uses zero-flicker [hidden] gating and generates downloadable PDFs in-browser.",
+            meta: "Pattern: attachShadow() + XState + zero-flicker flag + client makePDF()"
+          },
+          {
+            id: "products", title: "6. Product Finder", pill: "MiniSearch",
+            desc: "Exact SKU lookup, fuzzy/prefix search, key selling points, plus temporary in-tab CSV overlay.",
+            detail: "Hydrates lazily from /data/catalog.json?v=hash on first visit. Keeps the base table immutable while allowing operators to drop in a temporary CSV to test new products locally.",
+            meta: "Pattern: Lazy JSON + MiniSearch + immutable snapshot vs. session overlay"
+          },
+          {
+            id: "content", title: "7. Content Archive", pill: "Lazy Covers",
+            desc: "Answers 'Have we covered this topic?', bilingual synonym search, scope modal, in-tab record append.",
+            detail: "Separates metadata (/data/content.json) from hundreds of external cover thumbnails with native loading='lazy'. Operators can append new published URLs inside the tab without editing code.",
+            meta: "Pattern: /data/content.json + external /assets/covers/* (loading='lazy')"
+          },
+          {
+            id: "radar", title: "8. Competitor Radar", pill: "JSON I/O",
+            desc: "Multi-brand pricing/offers/channel tracking, canonical normalization, Export/Load JSON snapshots.",
+            detail: "Normalizes variant brand spellings (e.g. hyphenated vs. compact), isolates rival SKUs from own SKUs, and lets teams Export or Load portable JSON snapshots locally with zero database.",
+            meta: "Pattern: Canonical entity keys + portable JSON Export / Load"
+          },
+          {
+            id: "usage", title: "9. Local Usage Analytics", pill: "localStorage",
+            desc: "Today/7d/30d KPIs, Agents/Pages/Actions leaderboards, interactive Timeline Scrubber, clear button.",
+            detail: "100% private local telemetry with zero third-party trackers. Every module action logs to localStorage, powering KPI rings and a playable activity timeline scrubber.",
+            meta: "Pattern: Browser localStorage ledger + interactive timeline playback"
+          }
         ],
         p2Title: "Deterministic Conversation Lifecycle (XState Pattern):",
         p2Steps: ["User Input (@agent / /brief)", "EmberNLU (0ms Rules First)", "Intent JSON Firewall", "Race-Safe Lazy JSON Fetch", "State Machine Output"],
@@ -164,21 +215,71 @@
         ]
       },
       zh: {
-        eyebrow: "Brand Studio Blueprint · 纯静态多 Agent 工作台架构",
-        title: "一套完全基于纯静态架构的多 AI Agent 品牌工作台蓝图",
-        sub: "交互式查看如何用纯静态文件组合 Shadow DOM 隔离、五层轻量 NLU、确定性专职 Agent、按需 JSON 分片（14 MB → 153 KB）以及点击时才拼装的离线 HTML 导出。",
+        eyebrow: "Brand Studio Blueprint · 多 Agent 驱动的可插拔静态工作台框架",
+        title: "用多个 AI Agent 统一调用可插拔静态工作台",
+        sub: "核心是通用建构框架：由多个专职 Agent 组成控制面，统一调用可插拔纯静态工作台；每个槽位都支持纯前端一键导出（SVG / PNG / 富文本 / JSON / PDF）以及整站一键离线 HTML 导出（交互动效参考 React Bits）。",
         tabs: [
-          ["panorama", "1. 系统全景图"],
+          ["modules", "1. 多 Agent 调用可插拔工作台"],
           ["fsm", "2. 多 Agent 编排与状态机"],
           ["perf", "3. 性能重构（14MB → 153KB）"],
           ["deploy", "4. 低风险部署与演进路线"]
         ],
-        p1Title: "点击下方任意核心子系统，查看职责与工程设计细节：",
+        p1Title: "点击下方任意模块，查看多 Agent 如何调用它，以及如何替换成你自己的业务内容：",
         p1Nodes: [
-          { id: "shell", title: "主应用壳体", pill: "~153 KB", desc: "顶部导航、Hash 路由、零闪烁功能开关、品牌视觉套件与纯前端 PDF 导出。", detail: "保证极速首屏加载：色卡、字体、Logo、邮件签名等工具立即可用，重型数据集全部剥离为按需静态分片。" },
-          { id: "shadow", title: "Shadow DOM 隔离工作区", pill: "样式零冲突", desc: "通过 attachShadow() 挂载多轮对话与报告界面，与主壳体样式完全隔离。", detail: "防止复杂对话和报告卡片的 CSS 污染品牌主页面；跨边界开关通过共享配置或显式 document ID 安全读取。" },
-          { id: "nlu", title: "Ember NLU + 防火墙", pill: "0ms 主力", desc: "Tier 1 边缘 AI → Tier 2 浏览器 AI → Tier 3 本地规则 → 严格 Intent JSON。", detail: "核心引擎已抽离开源为 ember-nlu-kit。本地确定性规则永远先跑 0ms；语义模型仅在开放口语下按需触发，且受 2500ms 超时预算保护。" },
-          { id: "agents", title: "确定性专职 Agent", pill: "零幻觉查证", desc: "产品库、历史内容、竞品雷达、开场钩子、拍摄分镜、模板与本地用量统计。", detail: "所有事实回答均基于版本化 JSON 分片确定性检索，附带 safeUrl() 原文引用编号 [1][2]，并显式提示数据缺口。" }
+          {
+            id: "agent-hub", title: "1. Agent 命令中心", pill: "统一入口",
+            desc: "支持自然语言、@指定模块、/快捷指令及各角色高频快捷按钮。",
+            detail: "整个工作台的统一入口：既可以把开放问题送进 Shadow DOM 多轮对话流，也可以通过快捷按钮一键直达品牌 Canvas、邮件签名或用量统计页。",
+            meta: "工程模式：Hash 路由 (#tab) + 统一指令分发"
+          },
+          {
+            id: "canvas", title: "2. Brand Canvas 视觉画布", pill: "品牌规范",
+            desc: "色卡（HEX/RGB/CMYK/Pantone）、Logo 变体、字体实时试排、正反面名片翻转 + SVG 导出。",
+            detail: "交互式品牌手册：4 种色值一键复制、实时调字号/字重、正反面翻转编辑名片并直接导出当前面矢量 SVG，内置动效开关与专注模式（隐藏侧栏）。",
+            meta: "工程模式：纯前端矢量 SVG 生成 + 零延迟内联品牌规范"
+          },
+          {
+            id: "social", title: "3. Social Icons 社媒工坊", pill: "PNG + 矩阵",
+            desc: "品牌底色切换、自动亮度对比度检测、多尺寸矩阵预览、一键 PNG 导出与 HEX 复制。",
+            detail: "无需打开设计软件即可快速生成合规社媒头像：支持多尺寸矩阵同步预览、自动做对比度合规提示，并在浏览器端直接生成 PNG 下载。",
+            meta: "工程模式：前端 Canvas/SVG 渲染 + 亮度对比度计算"
+          },
+          {
+            id: "signature", title: "4. Email Signature 签名器", pill: "富文本复制",
+            desc: "完整版（新邮件）与精简版（回复）双模板、实时改信息、一键复制富文本与图文设置指南。",
+            detail: "统一团队邮件签名规范，点击即可把带排版样式的 HTML 签名复制到剪贴板；配图教程外部存储，切到该板块时才懒加载。",
+            meta: "工程模式：剪贴板富文本构造 + 教程图按需懒加载"
+          },
+          {
+            id: "chat-notes", title: "5. Chat 对话 & Notes/PDF", pill: "Shadow DOM",
+            desc: "样式隔离的多轮对话流、带引用报告卡片、零闪烁开关的 Notes 笔记区与纯前端 PDF 导出。",
+            detail: "挂载在 attachShadow() 内彻底隔离样式，由 ember-nlu-kit + XState 驱动；可选 Notes 板块通过 HTML [hidden] 实现零闪烁启停，并支持纯前端生成 PDF。",
+            meta: "工程模式：attachShadow() + XState + 零闪烁开关 + 前端 makePDF()"
+          },
+          {
+            id: "products", title: "6. Products 产品检索", pill: "MiniSearch",
+            desc: "精确型号查找、模糊/前缀全文检索、核心卖点卡片，以及页内临时导入 CSV 叠加。",
+            detail: "首次进入才按需拉取 /data/catalog.json?v=hash 并构建 MiniSearch 索引；原始快照保持不可变，允许运营人员在当前标签页临时拖入 CSV 测试新品。",
+            meta: "工程模式：按需 JSON + MiniSearch + 不可变底表/会话叠加层"
+          },
+          {
+            id: "content", title: "7. Content 历史内容库", pill: "封面懒加载",
+            desc: "回答“我们做过这个选题吗？”，中英同义词检索、收录范围弹窗、页内补充新发布记录。",
+            detail: "将文本数据（/data/content.json）与数百张外部封面图彻底解耦，封面使用浏览器原生 loading='lazy'；支持运营直接在页面内追加新发布链接。",
+            meta: "工程模式：/data/content.json + 外部封面 loading='lazy'"
+          },
+          {
+            id: "radar", title: "8. Competitor 竞品雷达", pill: "JSON 导入导出",
+            desc: "多品牌价格/促销/渠道追踪、品牌名标准归一化、竞品 SKU 隔离与本地 JSON 导出导入。",
+            detail: "统一连字符等不同拼写，防止竞品型号误撞本品；内置 Export data / Load data，无需数据库也能在团队内流转最新竞品快照。",
+            meta: "工程模式：实体标准键归一化 + 便携本地 JSON 快照"
+          },
+          {
+            id: "usage", title: "9. Usage 本地用量分析", pill: "localStorage",
+            desc: "今日/本周/7天/30天统计、Agents/页面/动作排行环图、交互式时间轴回放与本地清空。",
+            detail: "100% 浏览器本地隐私统计，零第三方埋点。所有板块的关键操作都会写入 localStorage 台账，支持拖动时间轴回放活跃趋势并支持二次确认清空。",
+            meta: "工程模式：localStorage 行为台账 + 交互式时间轴回放器"
+          }
         ],
         p2Title: "确定性对话生命周期（XState 状态机模式）：",
         p2Steps: ["用户输入（@模块 / /brief）", "EmberNLU（0ms 规则先行）", "Intent JSON 防火墙", "防竞态按需拉取 JSON", "状态机分支输出"],
@@ -209,8 +310,8 @@
     };
 
     let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
-    let activeTab = "panorama";
-    let selectedNodeId = "shell";
+    let activeTab = "modules";
+    let selectedNodeId = "canvas";
 
     function render() {
       const d = DATA[lang];
@@ -249,6 +350,7 @@
       const sel = d.p1Nodes.find((n) => n.id === selectedNodeId) || d.p1Nodes[0];
       document.getElementById("insp-title").textContent = sel.title;
       document.getElementById("insp-body").textContent = sel.detail;
+      document.getElementById("insp-meta").textContent = sel.meta;
 
       // Panel 2
       document.getElementById("p2-title").textContent = d.p2Title;

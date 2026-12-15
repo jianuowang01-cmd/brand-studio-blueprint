@@ -27,59 +27,71 @@ Most internal brand & product-ops workspaces fall into two extremes:
 
 1. **Zero Backend, Zero Login, Zero Hallucination**: Every factual answer is retrieved deterministically from versioned static JSON chunks with clickable source citations (`[1][2]`).
 2. **Decoupled NLU vs. Grounded Execution**: Lightweight NLU ([`ember-nlu-kit`](https://github.com/jianuowang01-cmd/ember-nlu-kit)) only converts natural language into a strict `Intent JSON`; specialist agents execute deterministic lookups.
-3. **Single-File Prototype → High-Speed Chunked Static Site**: Cut initial HTML payload from **~14 MB down to ~153 KB (-98.9%)** while keeping a one-click **on-demand offline HTML export**.
+3. **Single-File Prototype → High-Speed Chunked Static Site**: Cut initial HTML payload from **~14 MB down to ~153 KB (-98.9%)** while keeping **one-click local export everywhere** — every workbench slot exports ready-to-use deliverables client-side (**SVG, PNG, rich HTML, JSON, PDF**), and the whole workspace exports an **on-demand standalone offline HTML** copy.
 4. **Smooth Enterprise Upgrade Path**: Start as a private static site today; add Edge AI (`POST /api/nlu`), SSO access control, or scheduled data pipelines later without rewriting the frontend.
 
 ---
 
-## 1. System Panorama: Static Multi-Agent Workspace
+## 1. Framework Architecture: Multiple Agents Invoking Pluggable Static Workbenches
 
-One lightweight HTML shell unifies **brand utilities**, **multi-agent conversational orchestration**, **local search indices**, and **privacy-first local telemetry** — with zero runtime servers.
+The core idea of this framework is **decoupling the Multi-Agent Control Plane from Pluggable Static Workbenches**:
+- **Workbenches are swappable by domain**: Any team can plug in their own utility generators, searchable JSON knowledge bases, or local analytics panels.
+- **Multiple specialist agents invoke and orchestrate those workbenches**: Users can either click any tab manually **or** speak/type in one unified command bar (`@agent`, `/command`, or natural language) — specialist agents automatically query the right data workbenches, launch the right utility workbench, or combine outputs from several workbenches into one cited report.
 
 ```mermaid
 flowchart TB
-    subgraph SHELL["Main App Shell (~153 KB HTML + Versioned App JS)"]
+    USER["User Input: Natural Language · @Agent · /Command · Or Direct Tab Click"]
+
+    subgraph CONTROL["Multi-Agent Control Plane (Shadow DOM Isolated)"]
         direction LR
-        NAV["Top Navigation & Hash Router<br/>Feature-Flagged Modules (Zero-Flicker)"]
-        HUB["Agent Command Hub<br/>Natural Language · @Agent · /Command"]
-        UTILS["Brand Utility Suite<br/>Color/Type/Logo Kit · Signature Builder · Client PDF"]
-        TEL["Local Telemetry<br/>localStorage Action Ledger (Zero 3rd-Party Trackers)"]
+        HUB["Agent Command Hub<br/>@Agent · /Command · Quick Chips"]
+        NLU["Ember NLU Router<br/>(ember-nlu-kit)<br/>0ms Rules -> Optional Browser/Edge AI"]
+        FSM["XState State Machine<br/>clarify · review · direct · empty"]
+        AGENTS["Specialist Agents<br/>Catalog · Archive · Radar · Creative · Utility · Telemetry"]
+        HUB --> NLU --> FSM --> AGENTS
     end
 
-    subgraph SHADOW["Shadow DOM Isolated Workspace (attachShadow)"]
-        direction TB
-        CHAT["Multi-Turn Conversation UI<br/>Context Follow-Ups · Scope Editor · 5-Way Drill-Down"]
-        NLU["Ember NLU Cascade (ember-nlu-kit)<br/>Tier 1 Optional Edge AI -> Tier 2 Browser AI -> Tier 3 0ms Rules"]
-        FW["Intent JSON Firewall<br/>Canonical Entities · Exclusion Precedence · Safe NFKC"]
-        FSM["XState Conversation State Machine<br/>clarify · review · direct · empty"]
-    end
-
-    subgraph AGENTS["Deterministic Specialist Modules (Zero Hallucination)"]
+    subgraph SHELL["Unified Static Shell (~153 KB HTML + Versioned App JS)"]
         direction LR
-        A1["Catalog Agent<br/>MiniSearch + Exact SKU<br/>+ In-Tab CSV Overlay"]
-        A2["Content Archive Agent<br/>Bilingual Taxonomy<br/>+ Lazy Cover Media"]
-        A3["Competitor Radar Agent<br/>Normalized Brands<br/>+ Rival SKU Isolation"]
-        A4["Creative & Ops Agents<br/>Opening Hooks · Storyboard<br/>Templates · Usage Stats"]
+        INFRA["Hash Router (#tab) · Zero-Flicker Feature Flags<br/>Motion Toggle (React Bits Style) · Focus Mode · On-Demand Offline Bundler"]
     end
 
-    subgraph STORAGE["Static Chunked Storage (CDN / Pages)"]
+    subgraph WORKBENCHES["Pluggable Static Workbenches (Swappable Per Team · Every Slot Supports One-Click Local Export)"]
         direction LR
-        D1["/data/catalog.json?v=hash"]
-        D2["/data/content.json?v=hash"]
-        D3["/assets/covers/* (loading=lazy)"]
-        D4["offline-shell Template<br/>(Fetched Only On Export Click)"]
+        W1["Slot A · Interactive Utility Workbenches<br/>• Brand Canvas (Colors/Logo/Type/Card)<br/>• Social Icons (Matrix/Contrast)<br/>• Email Signature (Templates)<br/>↳ 1-Click Export: SVG · PNG · Rich HTML · Tokens"]
+        W2["Slot B · Lazy Knowledge Workbenches<br/>• Product Finder (MiniSearch + CSV Overlay)<br/>• Content Archive (Lazy Covers + Append)<br/>• Competitor Radar (Normalized Brands)<br/>↳ 1-Click Export: JSON Snapshots · Cited Briefs"]
+        W3["Slot C · Output & Telemetry Workbenches<br/>• Feature-Flagged Notes & Report Cards<br/>• Local Usage Analytics + Timeline Scrubber<br/>↳ 1-Click Export: Pure-JS PDF · Markdown Copy"]
     end
 
-    HUB --> CHAT
-    NAV --> UTILS
-    NAV --> CHAT
-    CHAT --> NLU --> FW --> FSM
-    FSM --> A1 & A2 & A3 & A4
-    A1 -.->|Lazy Load + Cache| D1
-    A2 -.->|Lazy Load + Cache| D2 & D3
-    UTILS -.->|On-Demand Offline Export| D4
-    FSM --> TEL
+    subgraph STORAGE["Static Chunked Storage & Local Export Outputs"]
+        direction LR
+        D1["/data/*.json?v=hash<br/>(Lazy Loaded On First Query)"]
+        D2["/assets/* (loading=lazy)<br/>(Immutable CDN Cache)"]
+        D3["1-Click Client Deliverables<br/>Per-Slot: SVG / PNG / JSON / PDF<br/>Whole-App: Offline HTML Bundle"]
+    end
+
+    USER --> HUB
+    USER -.->|Direct Manual Tab Access| SHELL
+    SHELL --- WORKBENCHES
+    AGENTS ==>|Open / Configure Tool| W1
+    AGENTS ==>|Parallel Grounded Lookup| W2
+    AGENTS ==>|Brief / PDF / Usage Summary| W3
+    W2 -.->|Lazy Cache| D1 & D2
+    W1 -.->|Lazy Guides| D2
+    W1 & W2 & W3 ==>|1-Click Local Export| D3
+    SHELL ==>|On-Demand Offline HTML| D3
+    WORKBENCHES -.->|logAction()| W3
 ```
+
+### Pluggable Workbench Slots (With Multi-Agent Invocation & One-Click Export)
+
+| Framework Slot | How Multiple Agents Invoke It | One-Click Client-Side Export | Reference Example (Swappable) |
+|---|---|---|---|
+| **Slot A · Utility Workbenches** | Utility/Template Agents match intent and open the configured generator or return ready-to-use templates | **Vector SVG** (business cards/marks), **PNG** (social avatars), **HEX/RGB/CMYK/Pantone** tokens, **Rich HTML** email signatures | Brand Canvas, Social Icons, Email Signature *(swap for config/SOP/checklist generators)* |
+| **Slot B · Knowledge Workbenches** | Catalog / Archive / Radar Agents run parallel deterministic queries against lazy JSON chunks and assemble cited `[1][2]` reports | **Portable JSON snapshots** (`Export data`), **cited report briefs** ready to copy/share | Product Finder, Content Archive, Competitor Radar *(swap for wikis, FAQs, vendor/pricing DBs)* |
+| **Slot C · Output & Telemetry** | Creative Agents compile cross-workbench findings; Telemetry Agent summarizes local `localStorage` KPIs on demand | **Pure-JS PDF documents** (`downloadPDF`), **structured Markdown copy**, plus **whole-workspace Offline HTML bundle** | Optional Notes/PDF, Local Usage Analytics *(swap for review packets, local audit logs)* |
+
+Full pluggable framework breakdown: [`docs/workspace-modules.md`](./docs/workspace-modules.md)
 
 ---
 
@@ -213,6 +225,7 @@ brand-studio-blueprint/
 ├── LICENSE                            # MIT License
 └── docs/
     ├── index.html                     # Interactive bilingual Blueprint Viewer (GitHub Pages ready)
+    ├── workspace-modules.md           # Deep dive: All 9 workspace modules (Canvas, Social, Signature, DBs, Usage)
     ├── multi-agent-orchestration.md   # Deep dive: Agent contracts, XState FSM, citations & gaps
     ├── performance-and-offline.md     # Deep dive: 14 MB -> 153 KB chunking, Shadow DOM & offline export
     └── deployment-and-evolution.md    # Deep dive: Private Git + Static Pages + Enterprise migration
@@ -228,7 +241,8 @@ GitHub open-source projects used in or conceptually inspiring parts of this arch
   - [lucaong/minisearch](https://github.com/lucaong/minisearch) (MIT) — Lightweight client-side fuzzy & prefix full-text search for local JSON catalogs.
   - [statelyai/xstate](https://github.com/statelyai/xstate) (MIT) — Deterministic state-machine modeling for multi-turn flows (`clarify` / `review` / `direct` / `empty`).
   - [huggingface/transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0) — Optional on-demand browser semantic routing runtime (via `ember-nlu-kit`).
-- **Architectural Inspiration**
+- **Architectural & UI Interaction Inspiration**
+  - [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) (MIT) — Inspiration for interactive UI motion, tactile card transitions, and micro-interaction patterns across the workspace.
   - [TiddlyWiki/TiddlyWiki5](https://github.com/TiddlyWiki/TiddlyWiki5) (BSD-3-Clause) — Pioneering inspiration for zero-backend, single-file offline-portable personal workspaces.
   - [aurelio-labs/semantic-router](https://github.com/aurelio-labs/semantic-router) (MIT) — Inspiration for embedding-based intent routing over free-form LLM generation.
 

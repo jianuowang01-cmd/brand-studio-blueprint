@@ -28,59 +28,71 @@
 
 1. **零后端、零登录、零幻觉**：所有事实性回答全部来自本地版本化静态 JSON 分片的确定性检索，并附带可点击的原文来源编号（`[1][2]`）。
 2. **语言理解与事实执行彻底解耦**：轻量 NLU（[`ember-nlu-kit`](https://github.com/jianuowang01-cmd/ember-nlu-kit)）只负责把自然语言翻译为严格受控的 `Intent JSON`，各专职 Agent 负责精准查证与组合输出。
-3. **单文件原型 → 高性能静态分片架构**：首页 HTML 从 **约 14 MB 降到约 153 KB（-98.9%）**，同时保留了**点击时再实时拼装的离线单文件 HTML 导出能力**。
+3. **单文件原型 → 高性能静态分片 + 全槽位一键导出**：首页 HTML 从 **约 14 MB 降到约 153 KB（-98.9%）**，并且从出发点就坚持**每个工作台槽位都支持纯前端一键导出交付物（SVG / PNG / 富文本 / JSON / PDF）**，整站也保留**点击时实时拼装的离线单文件 HTML 导出能力**。
 4. **平滑演进路线**：今天零成本零风险跑在私有 Git + 静态托管上；未来随时可以通过一行配置接入边缘 AI（`POST /api/nlu`）、团队邮箱登录门禁或自动定时数据更新，前端业务无需重写。
 
 ---
 
-## 1. 系统全景图：纯静态多 Agent 工作台
+## 1. 框架全景图：用多个 Agent 调用可插拔静态工作台
 
-一个轻量 HTML 主壳体同时承载 **品牌视觉工具套件**、**Shadow DOM 隔离的多 Agent 对话工作台**、**多源本地检索引擎** 与 **纯本地隐私用量统计**，全程零后端服务器。
+这套框架的核心建构思路是把 **「多 Agent 控制面」** 与 **「可插拔的静态工作台板块」** 解耦：
+- **工作台内容完全可按需替换**：不管是品牌工具、知识库还是统计面板，都是标准化的纯静态槽位，任何团队都能按自己的业务内容自由替换；
+- **由多个专职 Agent 统一调用与编排这些工作台**：使用者既可以直接点导航栏手动操作，也可以在统一入口说一句话（自然语言、`@模块`、`/指令`），让多个专职 Agent 自动**检索知识库工作台、唤起工具工作台，或跨多个工作台组合出带原文引用的综合简报**。
 
 ```mermaid
 flowchart TB
-    subgraph SHELL["主应用壳体（~153 KB 首页 HTML + 版本化主程序 JS）"]
+    USER["用户输入：自然语言 · @指定模块 · /快捷指令 · 或直接点击导航页签"]
+
+    subgraph CONTROL["多 Agent 调度控制面（Shadow DOM 样式隔离）"]
         direction LR
-        NAV["顶部导航 & Hash 路由<br/>功能开关零闪烁控制（如 Notes）"]
-        HUB["Agent 首页命令中心<br/>自然语言 · @指定模块 · /快捷指令"]
-        UTILS["品牌工具套件<br/>色卡/字体/Logo 工具 · 邮件签名生成器 · 纯前端 PDF 导出"]
-        TEL["本地隐私统计<br/>localStorage 行为台账（零第三方埋点）"]
+        HUB["Agent 统一命令入口<br/>@模块 · /指令 · 场景快捷卡片"]
+        NLU["Ember NLU 路由引擎<br/>(ember-nlu-kit)<br/>0ms 规则先行 -> 可选浏览器/边缘 AI"]
+        FSM["XState 状态机<br/>clarify · review · direct · empty"]
+        AGENTS["专职 Agent 协作层<br/>产品 · 内容 · 竞品 · 创意 · 工具 · 统计"]
+        HUB --> NLU --> FSM --> AGENTS
     end
 
-    subgraph SHADOW["Shadow DOM 隔离工作区（attachShadow）"]
-        direction TB
-        CHAT["多轮对话交互流<br/>上下文追问 · 范围编辑 · 五联快捷深挖"]
-        NLU["Ember NLU 三层级联（ember-nlu-kit）<br/>Tier 1 可选边缘 AI -> Tier 2 浏览器 AI -> Tier 3 0ms 本地规则"]
-        FW["Intent JSON 防火墙<br/>品牌/渠道归一化 · 排除项优先级 · NFKC 安全替换"]
-        FSM["XState 对话状态机<br/>clarify 澄清 · review 报告 · direct 直达 · empty 空态"]
-    end
-
-    subgraph AGENTS["确定性专职 Agent 模块（100% 真实查证、零幻觉）"]
+    subgraph SHELL["通用静态壳体底座（~153 KB 首页 HTML + 版本化主程序 JS）"]
         direction LR
-        A1["Catalog 产品库 Agent<br/>MiniSearch 模糊/精确检索<br/>+ 标签页内临时 CSV 叠加"]
-        A2["Content 历史内容 Agent<br/>中英同义词词典检索<br/>+ 封面图原生懒加载"]
-        A3["Competitor 竞品雷达 Agent<br/>标准品牌归一化<br/>+ 竞品与本品 SKU 隔离"]
-        A4["Creative & Ops 专职模块<br/>开场钩子 · 拍摄分镜<br/>模板工具 · 使用统计"]
+        INFRA["Hash 路由 (#tab) · 零闪烁功能开关<br/>动效开关（参考 React Bits 交互风） · 专注模式 · 按需离线打包"]
     end
 
-    subgraph STORAGE["静态分片存储层（CDN / 静态托管）"]
+    subgraph WORKBENCHES["可插拔静态工作台槽位（按业务自由替换 · 每个槽位均支持本地一键导出）"]
         direction LR
-        D1["/data/catalog.json?v=hash"]
-        D2["/data/content.json?v=hash"]
-        D3["/assets/covers/* (loading=lazy)"]
-        D4["offline-shell 离线壳模板<br/>（仅点击下载离线版时拉取）"]
+        W1["槽位 A · 交互式轻工具工作台<br/>• Brand Canvas（色卡/Logo/字体/名片）<br/>• Social Icons（矩阵/对比度）<br/>• Email Signature（双模板）<br/>↳ 一键导出：SVG · PNG · 富文本 · 色值"]
+        W2["槽位 B · 按需分片知识库工作台<br/>• Products（MiniSearch + CSV 叠加）<br/>• Content（封面懒加载 + 页内追加）<br/>• Radar（品牌归一化快照）<br/>↳ 一键导出：JSON 快照 · 带引用简报"]
+        W3["槽位 C · 输出与本地统计工作台<br/>• 零闪烁开关的 Notes & 报告卡<br/>• Usage 本地用量与时间轴回放<br/>↳ 一键导出：纯前端 PDF · Markdown 复制"]
     end
 
-    HUB --> CHAT
-    NAV --> UTILS
-    NAV --> CHAT
-    CHAT --> NLU --> FW --> FSM
-    FSM --> A1 & A2 & A3 & A4
-    A1 -.->|按需拉取 + 缓存| D1
-    A2 -.->|按需拉取 + 缓存| D2 & D3
-    UTILS -.->|按需离线拼装| D4
-    FSM --> TEL
+    subgraph STORAGE["静态分片存储 & 本地一键导出交付物"]
+        direction LR
+        D1["/data/*.json?v=hash<br/>（首次查询才按需拉取）"]
+        D2["/assets/* (loading=lazy)<br/>（不可变 CDN 长期缓存）"]
+        D3["纯前端一键导出产物<br/>各槽位：SVG / PNG / JSON / PDF<br/>整站级：按需拼装离线单文件 HTML"]
+    end
+
+    USER --> HUB
+    USER -.->|直接手动切换| SHELL
+    SHELL --- WORKBENCHES
+    AGENTS ==>|唤起/直达工具| W1
+    AGENTS ==>|并行确定性查库| W2
+    AGENTS ==>|汇总简报/导出/统计| W3
+    W2 -.->|按需缓存| D1 & D2
+    W1 -.->|按需加载图文指南| D2
+    W1 & W2 & W3 ==>|槽位一键导出| D3
+    SHELL ==>|整站一键离线 HTML| D3
+    WORKBENCHES -.->|logAction()| W3
 ```
+
+### 可插拔工作台槽位、多 Agent 调用与一键导出能力
+
+| 框架槽位 | 多 Agent 如何调用 | 纯前端一键导出能力 | 本蓝图参考案例（可按行业替换） |
+|---|---|---|---|
+| **槽位 A · 交互式轻工具工作台** | 工具/模板类 Agent 识别需求后，直接唤起对应工具页签或返回可直接复制的模板与步骤 | **矢量 SVG**（名片/标识）、**PNG**（社媒头像）、**HEX/RGB/CMYK/Pantone** 色值、**富文本 HTML** 邮件签名 | Brand Canvas、Social Icons、Email Signature *（可替换为配置生成器、SOP 模板、入职清单）* |
+| **槽位 B · 按需分片知识库工作台** | 产品/内容/竞品类 Agent 并行对按需加载的 `/data/*.json` 做确定性检索，汇总带 `[1][2]` 引用与缺口提示的报告 | **便携 JSON 快照**（`Export data` 导出/流转）、**带原文引用的结构化简报** | Products、Content Archive、Competitor Radar *（可替换为文档库、FAQ、报价/供应商台账）* |
+| **槽位 C · 输出与本地统计工作台** | 创意类 Agent 将跨工作台资料整合成简报；统计类 Agent 按需读取本地 `localStorage` 台账 | **纯前端 PDF 文档**（`downloadPDF`）、**一键复制简报**，以及**整站一键离线单文件 HTML** | Notes/PDF、Usage 本地用量分析 *（可替换为项目评审包、本地操作审计日志）* |
+
+完整可插拔框架拆解：[`docs/workspace-modules.md`](./docs/workspace-modules.md)
 
 ---
 
@@ -214,6 +226,7 @@ brand-studio-blueprint/
 ├── LICENSE                            # MIT 开源协议
 └── docs/
     ├── index.html                     # 交互式双语架构蓝图浏览页（已适配 GitHub Pages）
+    ├── workspace-modules.md           # 专题：工作台九大板块详解（Canvas / Social / 签名 / 数据库 / 用量）
     ├── multi-agent-orchestration.md   # 专题：多 Agent 协作、状态机、引用与缺口机制
     ├── performance-and-offline.md     # 专题：14 MB → 153 KB 分片重构、Shadow DOM 与离线打包
     └── deployment-and-evolution.md    # 专题：私有仓库托管、零风险数据更新与企业工作台演进
@@ -229,7 +242,8 @@ brand-studio-blueprint/
   - [lucaong/minisearch](https://github.com/lucaong/minisearch)（MIT）—— 用于前端本地 JSON 目录的轻量模糊/前缀全文检索引擎。
   - [statelyai/xstate](https://github.com/statelyai/xstate)（MIT）—— 用于驱动多轮对话状态机（`clarify` / `review` / `direct` / `empty`）的状态流转。
   - [huggingface/transformers.js](https://github.com/huggingface/transformers.js)（Apache-2.0）—— 通过 `ember-nlu-kit` 按需接入的浏览器端语义推理运行时。
-- **架构思路参考**
+- **架构与交互动效参考**
+  - [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)（MIT）—— 参考了工作台中的交互动效、卡片微交互与视觉反馈思路。
   - [TiddlyWiki/TiddlyWiki5](https://github.com/TiddlyWiki/TiddlyWiki5)（BSD-3-Clause）—— 零后端单文件离线便携工作台的经典开源先驱。
   - [aurelio-labs/semantic-router](https://github.com/aurelio-labs/semantic-router)（MIT）—— 参考了基于向量余弦相似度做确定性意图路由的设计思路。
 
