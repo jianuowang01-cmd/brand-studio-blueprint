@@ -65,6 +65,8 @@
     .inspector strong { font-size: 14px; display: block; margin-bottom: 4px; }
     .inspector p { margin: 0; font-size: 13px; color: var(--muted); }
     .inspector .meta-line { margin-top: 6px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--primary); }
+    .release-note { font-size: 12.5px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--ok); border-radius: 10px; padding: 9px 13px; }
+    .release-note strong { color: var(--text); margin-right: 6px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -82,6 +84,8 @@
         <a class="btn" href="https://jianuowang01-cmd.github.io/ember-nlu-kit/demo/" target="_blank" rel="noreferrer">Ember NLU Demo ↗</a>
       </div>
     </header>
+
+    <div class="release-note"><strong id="t-rel-tag"></strong><span id="t-rel-body"></span></div>
 
     <nav class="tabs" id="tabBar"></nav>
 
@@ -122,9 +126,11 @@
   <script>
     const DATA = {
       en: {
-        eyebrow: "Brand Studio Blueprint · Multi-Agent Pluggable Static Framework",
+        eyebrow: "Brand Studio Blueprint · v1.1 · Multi-Agent Pluggable Static Framework",
         title: "A Complete Static Workspace Built with Multiple AI Agents",
-        sub: "A framework where multiple specialist Agents invoke pluggable static workbenches — every slot is swappable per team and supports one-click client-side export (SVG, PNG, rich HTML, JSON, PDF, plus whole-app offline HTML; interactions inspired by React Bits).",
+        sub: "A framework where multiple specialist Agents invoke pluggable static workbenches — every slot is swappable per team and supports one-click client-side export (SVG, PNG, rich HTML, JSON, PDF, plus tiered offline HTML; interactions inspired by React Bits).",
+        relTag: "v1.1 Update:",
+        relBody: "Added Anti-Bloat Governance & release-audit Skill, fixed unhashed ESM/config _headers, switched FSM to zero-dep native table, hardened Tier 2 Browser AI (opt-in + clone/destroy), and added slot lazy-loading & Lite/Full offline export.",
         tabs: [
           ["modules", "1. Agents -> Pluggable Workbenches"],
           ["fsm", "2. Agent Orchestration & FSM"],
@@ -160,8 +166,8 @@
           {
             id: "chat-notes", title: "5. Chat & Optional Notes/PDF", pill: "Shadow DOM",
             desc: "Isolated multi-turn chat, cited report cards, feature-flagged Notes workspace + pure-JS PDF export.",
-            detail: "Runs inside attachShadow() so complex chat styles never bleed into the studio shell. Powered by ember-nlu-kit + XState; optional Notes tab uses zero-flicker [hidden] gating and generates downloadable PDFs in-browser.",
-            meta: "Pattern: attachShadow() + XState + zero-flicker flag + client makePDF()"
+            detail: "Runs inside attachShadow() so complex chat styles never bleed into the studio shell. Powered by ember-nlu-kit + a zero-dependency native FSM; optional Notes tab uses zero-flicker [hidden] gating and generates downloadable PDFs in-browser.",
+            meta: "Pattern: attachShadow() + Native FSM + zero-flicker flag + client makePDF()"
           },
           {
             id: "products", title: "6. Product Finder", pill: "MiniSearch",
@@ -188,7 +194,7 @@
             meta: "Pattern: Browser localStorage ledger + interactive timeline playback"
           }
         ],
-        p2Title: "Deterministic Conversation Lifecycle (XState Pattern):",
+        p2Title: "Deterministic Conversation Lifecycle (Zero-Dep Native FSM):",
         p2Steps: ["User Input (@agent / /brief)", "EmberNLU (0ms Rules First)", "Intent JSON Firewall", "Race-Safe Lazy JSON Fetch", "State Machine Output"],
         p2States: [
           { title: "clarify · Ambiguity Guard", pill: "NFKC Safe", desc: "Pauses on shorthand like 500 or fullwidth ５００, shows candidate buttons, and safely replaces tokens without looping." },
@@ -205,7 +211,8 @@
         p3Pillars: [
           { title: "Race-Safe Lazy Store (getTable + seq)", desc: "Fetches /data/*.json?v=hash on first query, discards stale callbacks on rapid tab switches, and evicts failed reads so retries succeed." },
           { title: "Native Image Lazy Loading", desc: "Moves hundreds of base64 thumbnails out of HTML into immutable CDN assets with native loading='lazy'." },
-          { title: "On-Demand Offline HTML Packager", desc: "Never slows down online visits. Fetches offline-shell + fresh JSON chunks and builds a safe escaped HTML Blob ONLY when clicking Download." }
+          { title: "Tiered Offline HTML Packager (Lite / Full)", desc: "Defaults to a fast Lite offline bundle (~1-2 MB) or optional Full copy with per-image retries, never slowing online visits." },
+          { title: "Anti-Bloat Gate & Low-Token Modularity", desc: "10-15 coarse-grained source modules + release-audit Skill prevent CSS layering, duplicate Base64, and stale unhashed ESM caches." }
         ],
         p4Title: "Zero-Backend Hosting & Three-Stage Evolution:",
         p4Stages: [
@@ -215,9 +222,11 @@
         ]
       },
       zh: {
-        eyebrow: "Brand Studio Blueprint · 多 Agent 驱动的可插拔静态工作台框架",
+        eyebrow: "Brand Studio Blueprint · v1.1 · 多 Agent 驱动的可插拔静态工作台框架",
         title: "用多个 AI Agent 统一调用可插拔静态工作台",
-        sub: "核心是通用建构框架：由多个专职 Agent 组成控制面，统一调用可插拔纯静态工作台；每个槽位都支持纯前端一键导出（SVG / PNG / 富文本 / JSON / PDF）以及整站一键离线 HTML 导出（交互动效参考 React Bits）。",
+        sub: "核心是通用建构框架：由多个专职 Agent 组成控制面，统一调用可插拔纯静态工作台；每个槽位都支持纯前端一键导出（SVG / PNG / 富文本 / JSON / PDF）以及 Lite/Full 双档离线 HTML 导出（交互动效参考 React Bits）。",
+        relTag: "v1.1 更新：",
+        relBody: "新增反膨胀治理文档与 release-audit 体检 Skill；修正 /config.js 与 /src/* 缓存头；推荐零依赖原生状态机；强化 Tier 2 浏览器 AI（默认 opt-in + 按次 clone/destroy）；新增重型槽位懒加载与双档离线导出。",
         tabs: [
           ["modules", "1. 多 Agent 调用可插拔工作台"],
           ["fsm", "2. 多 Agent 编排与状态机"],
@@ -253,8 +262,8 @@
           {
             id: "chat-notes", title: "5. Chat 对话 & Notes/PDF", pill: "Shadow DOM",
             desc: "样式隔离的多轮对话流、带引用报告卡片、零闪烁开关的 Notes 笔记区与纯前端 PDF 导出。",
-            detail: "挂载在 attachShadow() 内彻底隔离样式，由 ember-nlu-kit + XState 驱动；可选 Notes 板块通过 HTML [hidden] 实现零闪烁启停，并支持纯前端生成 PDF。",
-            meta: "工程模式：attachShadow() + XState + 零闪烁开关 + 前端 makePDF()"
+            detail: "挂载在 attachShadow() 内彻底隔离样式，由 ember-nlu-kit + 零依赖原生状态机驱动；可选 Notes 板块通过 HTML [hidden] 实现零闪烁启停，并支持纯前端生成 PDF。",
+            meta: "工程模式：attachShadow() + 原生 FSM + 零闪烁开关 + 前端 makePDF()"
           },
           {
             id: "products", title: "6. Products 产品检索", pill: "MiniSearch",
@@ -281,7 +290,7 @@
             meta: "工程模式：localStorage 行为台账 + 交互式时间轴回放器"
           }
         ],
-        p2Title: "确定性对话生命周期（XState 状态机模式）：",
+        p2Title: "确定性对话生命周期（零依赖原生 FSM 模式）：",
         p2Steps: ["用户输入（@模块 / /brief）", "EmberNLU（0ms 规则先行）", "Intent JSON 防火墙", "防竞态按需拉取 JSON", "状态机分支输出"],
         p2States: [
           { title: "clarify · 歧义澄清守卫", pill: "全角安全", desc: "遇到 500 或全角 ５００ 等模糊简称时暂停检索，弹出候选按钮，点击后通过 NFKC 安全替换重查，绝不死循环。" },
@@ -298,7 +307,8 @@
         p3Pillars: [
           { title: "防竞态按需缓存（getTable + seq）", desc: "首次查询才拉取 /data/*.json?v=hash；快速切换标签时自动丢弃过期回调；失败请求自驱逐确保重试有效。" },
           { title: "图片外部化与原生懒加载", desc: "将数百张 Base64 封面图移出首页，改为外部静态文件 + loading='lazy' 与永久不可变 CDN 缓存。" },
-          { title: "离线 HTML 按需拼装器", desc: "日常在线访问零负担；仅在点击「下载离线版」时才并发拉取离线壳与最新 JSON，转义后实时生成可下载 Blob。" }
+          { title: "双档离线 HTML 打包（Lite / Full）", desc: "默认导出轻量离线版（~1–2 MB）秒级防 OOM；可选完整版内置单图 3 次重试，日常在线访问零负担。" },
+          { title: "反膨胀门禁与低 Token 粗粒度模块化", desc: "10–15 个粗粒度模块 + release-audit 体检 Skill，自动拦截 CSS 叠层、重复 Base64 与无哈希 ESM 缓存盲区。" }
         ],
         p4Title: "零后端独立托管与三阶段平滑演进：",
         p4Stages: [
@@ -319,6 +329,8 @@
       document.getElementById("t-eyebrow").textContent = d.eyebrow;
       document.getElementById("t-title").textContent = d.title;
       document.getElementById("t-sub").textContent = d.sub;
+      document.getElementById("t-rel-tag").textContent = d.relTag;
+      document.getElementById("t-rel-body").textContent = d.relBody;
 
       const tabBar = document.getElementById("tabBar");
       tabBar.innerHTML = "";

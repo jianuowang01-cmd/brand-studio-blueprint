@@ -15,6 +15,8 @@
 >
 > **配套可运行 NLU 引擎**：如果你想直接复用本架构底层的五层轻量 NLU 引擎源码与在线试验台，请查看 [**`ember-nlu-kit`**](https://github.com/jianuowang01-cmd/ember-nlu-kit)。  
 > **在线交互式蓝图**：打开 [**交互式架构蓝图浏览页**](https://jianuowang01-cmd.github.io/brand-studio-blueprint/docs/)（零外部依赖，支持中英文一键切换）。
+>
+> **`v1.1` 更新概要**：新增 [AI 协同反膨胀治理专题](./docs/anti-bloat-governance.md) 与通用发版体检 Skill [`.agents/skills/release-audit`](./.agents/skills/release-audit/SKILL.md)；修正无哈希 ESM/配置缓存头（`/config.js`、`/src/*`）；状态机推荐零依赖原生实现（不再强依赖 XState）；完善 Tier 2 浏览器 AI 安全规范（默认 `opt-in` + 按次 `clone()/destroy()` 隔离）；补充重型槽位懒加载与 Lite/Full 双档离线导出。*（旧版 `v1.0` 已通过 Git Tag 永久留存。）*
 
 ---
 
@@ -47,7 +49,7 @@ flowchart TB
         direction LR
         HUB["Agent 统一命令入口<br/>@模块 · /指令 · 场景快捷卡片"]
         NLU["Ember NLU 路由引擎<br/>(ember-nlu-kit)<br/>0ms 规则先行 -> 可选浏览器/边缘 AI"]
-        FSM["XState 状态机<br/>clarify · review · direct · empty"]
+        FSM["零依赖原生状态机 (Native FSM)<br/>clarify · review · direct · empty"]
         AGENTS["专职 Agent 协作层<br/>产品 · 内容 · 竞品 · 创意 · 工具 · 统计"]
         HUB --> NLU --> FSM --> AGENTS
     end
@@ -217,14 +219,19 @@ flowchart LR
 
 ---
 
-## 6. 配套可复用数据同步与发布 Skill（`.agents/skills/data-sync`）
+## 6. 配套双 Agent Skill（`data-sync` + `release-audit`）
 
-本仓库内置了一套中英双语、可扩展的 **Agent Skill**（[`SKILL.md`](./.agents/skills/data-sync/SKILL.md)），专门用于后续的数据上传、转码校验与安全发布（兼容 Antigravity 等支持 Skill 的 AI 助手）。将 `.agents/skills/data-sync/` 复制到任意纯静态工作台仓库即可直接使用：
+本仓库内置**两套互补、中英双语的可复用 Agent Skill**（兼容 Antigravity 等支持 Skill 的 AI 助手），覆盖数据更新与代码防膨胀全链路：
 
-- **单平台安全增量合并（`scripts/merge_dataset.py`）**：自动识别 `UTF-8-SIG / UTF-8 / GB18030`，规范化各平台链接（兼容 Instagram `/<用户名>/reel/<ID>/` 路径），严格按唯一页面 ID 去重（相同内容不同日期/新页面正常新增），100% 保留其余平台历史数据与封面，带 `--dry-run` 预演、自动备份与原子写入。
+### A. `.agents/skills/data-sync` — 数据增量同步与安全发布（[`SKILL.md`](./.agents/skills/data-sync/SKILL.md)）
+- **单平台安全增量合并（`scripts/merge_dataset.py`）**：自动识别 `UTF-8-SIG / UTF-8 / GB18030`，规范化各平台链接（兼容 Instagram `/<用户名>/reel/<ID>/` 路径），严格按唯一页面 ID 去重，100% 保留其余平台历史数据与封面，带 `--dry-run` 预演、自动备份与原子写入。
 - **防覆盖独立转码器（`scripts/ingest_utf8_json.py`）**：默认拒绝覆盖已存在的非空 JSON（除非显式传 `--force-replace`），采用原子写入并打印 `?v=<hash>`。
-- **发布前强制安全门禁（`scripts/pre_publish_audit.py`）**：检查全部文本 UTF-8 完整性（零 `U+FFFD`）、校验 JSON 与多平台 Schema（`--dataset`）、拦截重复唯一页面 ID 及相对 `git HEAD` 的总条数/单平台骤降，并拦截本机路径或自定义敏感词。
-- **审批门禁 + 可长期扩展**：强制先在本地完成校验并汇报摘要、批准后再推送；目录内预留了扩展位方便接入新更新方式。
+- **发布前强制安全门禁（`scripts/pre_publish_audit.py`）**：检查全部文本 UTF-8 完整性、校验多平台 Schema、拦截重复唯一页面 ID 与相对 `git HEAD` 的数据骤降，并拦截本机路径或自定义敏感词。
+
+### B. `.agents/skills/release-audit` — 反膨胀与发版前体检（[`SKILL.md`](./.agents/skills/release-audit/SKILL.md)）
+- **体积与 CSS 叠层棘轮门禁（`scripts/release_audit.py`）**：对比 `git HEAD` 拦截单包异常膨胀，并限制 `index.html` 中 `<style>` 数量只减不增。
+- **资产与缓存盲区扫描**：自动检测重复大体积 Base64、`_headers` 漏配 `/config.js` / `/src/*`、超大图片与重复封面。
+- **AI 低 Token 工程治理**：详见 [`docs/anti-bloat-governance.md`](./docs/anti-bloat-governance.md)（10–15 个粗粒度模块 + 定位地图、`src/` 与 `dist/` 分离、用 Git Tag 留底而非在源码里囤旧代码）。
 
 ---
 
@@ -237,19 +244,24 @@ brand-studio-blueprint/
 ├── LICENSE                            # MIT 开源协议
 ├── .agents/
 │   └── skills/
-│       └── data-sync/                 # 可复用双语数据更新与部署 Skill（增量合并、防覆盖、安全门禁）
+│       ├── data-sync/                 # 可复用双语数据更新 Skill（增量合并、防覆盖、安全门禁）
+│       │   ├── SKILL.md
+│       │   ├── scripts/
+│       │   │   ├── merge_dataset.py
+│       │   │   ├── ingest_utf8_json.py
+│       │   │   └── pre_publish_audit.py
+│       │   └── references/
+│       │       └── cloudflare-pages.md
+│       └── release-audit/             # 可复用双语发版体检 Skill（防膨胀门禁、CSS 棘轮、缓存校验）
 │           ├── SKILL.md
-│           ├── scripts/
-│           │   ├── merge_dataset.py
-│           │   ├── ingest_utf8_json.py
-│           │   └── pre_publish_audit.py
-│           └── references/
-│               └── cloudflare-pages.md
+│           └── scripts/
+│               └── release_audit.py
 └── docs/
     ├── index.html                     # 交互式双语架构蓝图浏览页（已适配 GitHub Pages）
     ├── workspace-modules.md           # 专题：可插拔工作台、多 Agent 调用与槽位一键导出
-    ├── multi-agent-orchestration.md   # 专题：多 Agent 协作、状态机、引用与缺口机制
-    ├── performance-and-offline.md     # 专题：14 MB → 153 KB 分片重构、Shadow DOM 与离线打包
+    ├── multi-agent-orchestration.md   # 专题：多 Agent 协作、原生状态机、引用与缺口机制
+    ├── performance-and-offline.md     # 专题：14 MB → 153 KB 分片重构、缓存矩阵与双档离线打包
+    ├── anti-bloat-governance.md       # 专题：AI 协同反膨胀、低 Token 粗粒度模块化与 Git 留底
     └── deployment-and-evolution.md    # 专题：私有仓库托管、零风险数据更新与企业工作台演进
 ```
 
@@ -261,7 +273,7 @@ brand-studio-blueprint/
 
 - **架构中使用的核心开源组件**
   - [lucaong/minisearch](https://github.com/lucaong/minisearch)（MIT）—— 用于前端本地 JSON 目录的轻量模糊/前缀全文检索引擎。
-  - [statelyai/xstate](https://github.com/statelyai/xstate)（MIT）—— 用于驱动多轮对话状态机（`clarify` / `review` / `direct` / `empty`）的状态流转。
+  - [statelyai/xstate](https://github.com/statelyai/xstate)（MIT）—— 状态机建模思路参考（纯静态生产版可直接用 6 行零依赖原生状态转移表替代）。
   - [huggingface/transformers.js](https://github.com/huggingface/transformers.js)（Apache-2.0）—— 通过 `ember-nlu-kit` 按需接入的浏览器端语义推理运行时。
 - **架构与交互动效参考**
   - [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)（MIT）—— 参考了工作台中的交互动效、卡片微交互与视觉反馈思路。

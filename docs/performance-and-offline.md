@@ -14,8 +14,9 @@ Migrating from a single-file prototype to a static chunked architecture requires
 | Initial HTML | ~14.03 MB (~9.9 MB gzipped) | **~153 KB (-98.9%)** | Externalized `/data/*.json` & `/assets/covers/*` |
 | Main App Script | ~1.46 MB (blocked behind data) | **~628 KB** (loads immediately) | Decoupled script entrypoint from embedded tables |
 | Cover Media | Hundreds of base64 strings inline | **0 bytes on first paint** | External files + native `loading="lazy"` + immutable cache |
-| Browser AI Model | Preloaded eagerly at startup | **0 bytes on first paint** | Loaded only for open colloquial queries with `2500ms` timeout |
-| Offline Single HTML | Forced on every online visitor | **On-demand Blob assembly** | Fetched & bundled only when user clicks Download |
+| Browser AI Model | Preloaded eagerly at startup | **Opt-in / 0 bytes by default** | Tier 2B off by default (opt-in via config); Tier 2A Chrome AI isolates each query via `session.clone()` + `destroy()` |
+| Heavy Utility Modules | Bundled eagerly in main JS | **Lazy `import()` per slot** | Heavy tools (e.g. Signature Builder, Radar snapshots) load only when opened |
+| Offline Single HTML | Forced on every online visitor | **Tiered On-Demand Export** | **Lite** (~1–2 MB, default) or **Full** (optional, with per-image retry & no oversized print masters) |
 
 ---
 
@@ -52,11 +53,26 @@ flowchart TD
 ## 4. Caching Header Matrix (`_headers`) / 分层缓存策略
 
 ```text
-/                 -> Cache-Control: public, max-age=0, must-revalidate
-/*.html           -> Cache-Control: public, max-age=0, must-revalidate
-/data/*           -> Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/                 -> Cache-Control: public, no-cache, no-transform
+/*.html           -> Cache-Control: public, no-cache, no-transform
+/app.js           -> Cache-Control: public, max-age=0, must-revalidate
+/i18n.js          -> Cache-Control: public, max-age=0, must-revalidate
+/config.js        -> Cache-Control: public, max-age=0, must-revalidate
+/src/*            -> Cache-Control: public, max-age=0, must-revalidate
+/offline-shell.txt -> Cache-Control: public, max-age=0, must-revalidate
+/offline.txt      -> Cache-Control: public, max-age=0, must-revalidate
+/data/*           -> Cache-Control: public, no-cache
 /assets/*         -> Cache-Control: public, max-age=31536000, immutable
-/src/*            -> Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 ```
 
-Because HTML entrypoints always revalidate while referencing `?v=<content-hash>` JSON URLs, pushing a data update propagates cleanly without users ever getting stuck on stale cached JSON.
+> **Key Rule / 核心原则**：Content-hashed static assets (`/assets/*`) can be cached forever (`immutable`). Any unhashed ESM module or runtime config (`/config.js`, `/src/*`, `/offline*.txt`) **must** revalidate (`max-age=0, must-revalidate`) so config or NLU fixes propagate immediately without stale-cache drift.
+
+---
+
+## 5. Tiered Offline Export & Resilience / 双档离线导出与重试
+
+When a workspace grows to hundreds of thumbnails and multi-megabyte brand masters, embedding every image as Base64 into one HTML Blob can exceed 50+ MB and risk mobile OOM or single-request failure:
+- **Lite Offline Copy (~1–2 MB, recommended default)**: Bundles the full UI shell, NLU rules, and structured `/data/*.json` while keeping cover media as external links.
+- **Full Offline Copy (optional)**: Adds **per-image retry (3 attempts)** inside the concurrent worker pool, skips oversized print-resolution masters in favor of compressed previews, and exposes progress feedback.
+
+See also: [Anti-Bloat Governance & Low-Token AI Iteration](./anti-bloat-governance.md).

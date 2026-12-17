@@ -14,6 +14,8 @@ English | [简体中文](./README.zh-CN.md)
 >
 > **Companion Open-Source NLU Engine**: Looking for the runnable 5-layer lightweight NLU code & live playground behind this workspace? See [**`ember-nlu-kit`**](https://github.com/jianuowang01-cmd/ember-nlu-kit).  
 > **Interactive Visual Guide**: Open the [**Interactive Blueprint Viewer**](https://jianuowang01-cmd.github.io/brand-studio-blueprint/docs/) (zero CDN dependencies, EN/ZH toggle).
+>
+> **What's New in `v1.1`**: Added [Anti-Bloat Governance](./docs/anti-bloat-governance.md) & reusable [`.agents/skills/release-audit`](./.agents/skills/release-audit/SKILL.md) Skill, fixed unhashed ESM/config cache headers (`/config.js`, `/src/*`), simplified FSM to zero-dependency native transition tables, hardened Tier 2 Browser AI (`opt-in` + per-query `clone()/destroy()`), and introduced slot lazy-loading & Lite/Full offline export. *(Previous `v1.0` preserved via Git Tag.)*
 
 ---
 
@@ -46,7 +48,7 @@ flowchart TB
         direction LR
         HUB["Agent Command Hub<br/>@Agent · /Command · Quick Chips"]
         NLU["Ember NLU Router<br/>(ember-nlu-kit)<br/>0ms Rules -> Optional Browser/Edge AI"]
-        FSM["XState State Machine<br/>clarify · review · direct · empty"]
+        FSM["Lightweight Native FSM (Zero-Dep)<br/>clarify · review · direct · empty"]
         AGENTS["Specialist Agents<br/>Catalog · Archive · Radar · Creative · Utility · Telemetry"]
         HUB --> NLU --> FSM --> AGENTS
     end
@@ -216,14 +218,19 @@ Deep dive: [`docs/deployment-and-evolution.md`](./docs/deployment-and-evolution.
 
 ---
 
-## 6. Reusable AI Data Sync & Deploy Skill (`.agents/skills/data-sync`)
+## 6. Reusable AI Skills (`data-sync` + `release-audit`)
 
-This repository ships with a ready-to-use, extensible **Agent Skill** ([`SKILL.md`](./.agents/skills/data-sync/SKILL.md), bilingual EN/ZH) compatible with Antigravity and Agent-Skill-aware coding assistants. Copy `.agents/skills/data-sync/` into any static workspace repository to standardize data uploads and deployments:
+This repository ships with **two complementary, bilingual (EN/ZH) Agent Skills** compatible with Antigravity and Agent-Skill-aware coding assistants:
 
-- **Safe Single-Platform Incremental Merge (`scripts/merge_dataset.py`)**: Auto-transcodes `UTF-8-SIG` / `UTF-8` / `GB18030`, normalizes platform URLs (including Instagram `/<user>/reel/<ID>/` paths), deduplicates strictly by unique page ID (same content on a different date/page is added cleanly), preserves all untouched platforms, backs up to temp dir, and writes atomically.
+### A. `.agents/skills/data-sync` — Safe Dataset Updates ([`SKILL.md`](./.agents/skills/data-sync/SKILL.md))
+- **Safe Single-Platform Incremental Merge (`scripts/merge_dataset.py`)**: Auto-transcodes `UTF-8-SIG` / `UTF-8` / `GB18030`, normalizes platform URLs (including Instagram `/<user>/reel/<ID>/` paths), deduplicates strictly by unique page ID, preserves untouched platforms, backs up to temp dir, and writes atomically.
 - **Overwrite-Protected Standalone Converter (`scripts/ingest_utf8_json.py`)**: Refuses to overwrite existing non-empty JSON datasets unless `--force-replace` is passed, uses atomic writes, and prints the short SHA-256 `?v=<hash>`.
-- **Pre-Publish Safety Gate (`scripts/pre_publish_audit.py`)**: Checks UTF-8 integrity (no `U+FFFD`), validates JSON syntax & multi-platform schema (`--dataset`), blocks duplicate unique page IDs and accidental row/platform drops vs. `git HEAD`, and blocks leaked local paths or private terms.
-- **Approval-First & Extensible**: Enforces local validation and explicit user approval before any `git commit` or `git push`, with clean slots to plug in future update methods.
+- **Pre-Publish Safety Gate (`scripts/pre_publish_audit.py`)**: Checks UTF-8 integrity, validates JSON schema, blocks duplicate unique page IDs and accidental row/platform drops vs. `git HEAD`, and blocks leaked local paths or private terms.
+
+### B. `.agents/skills/release-audit` — Anti-Bloat & Pre-Release Gate ([`SKILL.md`](./.agents/skills/release-audit/SKILL.md))
+- **Bundle Size & CSS Layer Ratchet (`scripts/release_audit.py`)**: Compares HTML/JS/offline bundle sizes against `git HEAD` and blocks appending new inline `<style>` layers.
+- **Asset & Cache Hygiene**: Detects duplicate large Base64 payloads, missing `_headers` rules for unhashed `/config.js` & `/src/*`, oversized images, and duplicate image files.
+- **Low-Token AI Governance**: Deep dive in [`docs/anti-bloat-governance.md`](./docs/anti-bloat-governance.md) (coarse-grained 10–15 file modularity, `src/` vs. `dist/` separation, Git Tag history instead of dead code).
 
 ---
 
@@ -236,19 +243,24 @@ brand-studio-blueprint/
 ├── LICENSE                            # MIT License
 ├── .agents/
 │   └── skills/
-│       └── data-sync/                 # Reusable bilingual Agent Skill (safe incremental merge, audit & deploy)
+│       ├── data-sync/                 # Reusable bilingual Agent Skill (safe incremental merge, audit & deploy)
+│       │   ├── SKILL.md
+│       │   ├── scripts/
+│       │   │   ├── merge_dataset.py
+│       │   │   ├── ingest_utf8_json.py
+│       │   │   └── pre_publish_audit.py
+│       │   └── references/
+│       │       └── cloudflare-pages.md
+│       └── release-audit/             # Reusable bilingual Agent Skill (anti-bloat gate, CSS ratchet & cache audit)
 │           ├── SKILL.md
-│           ├── scripts/
-│           │   ├── merge_dataset.py
-│           │   ├── ingest_utf8_json.py
-│           │   └── pre_publish_audit.py
-│           └── references/
-│               └── cloudflare-pages.md
+│           └── scripts/
+│               └── release_audit.py
 └── docs/
     ├── index.html                     # Interactive bilingual Blueprint Viewer (GitHub Pages ready)
     ├── workspace-modules.md           # Deep dive: Pluggable workbenches, multi-agent calls & 1-click export
-    ├── multi-agent-orchestration.md   # Deep dive: Agent contracts, XState FSM, citations & gaps
-    ├── performance-and-offline.md     # Deep dive: 14 MB -> 153 KB chunking, Shadow DOM & offline export
+    ├── multi-agent-orchestration.md   # Deep dive: Agent contracts, native FSM, citations & gaps
+    ├── performance-and-offline.md     # Deep dive: 14 MB -> 153 KB chunking, cache matrix & tiered offline export
+    ├── anti-bloat-governance.md       # Deep dive: Anti-bloat rules, low-token modularity & Git rollback hygiene
     └── deployment-and-evolution.md    # Deep dive: Private Git + Static Pages + Enterprise migration
 ```
 
@@ -260,7 +272,7 @@ GitHub open-source projects used in or conceptually inspiring parts of this arch
 
 - **Core Building Blocks Used in the Architecture**
   - [lucaong/minisearch](https://github.com/lucaong/minisearch) (MIT) — Lightweight client-side fuzzy & prefix full-text search for local JSON catalogs.
-  - [statelyai/xstate](https://github.com/statelyai/xstate) (MIT) — Deterministic state-machine modeling for multi-turn flows (`clarify` / `review` / `direct` / `empty`).
+  - [statelyai/xstate](https://github.com/statelyai/xstate) (MIT) — State-machine design inspiration (production static builds can replace it with a 6-line zero-dependency native transition table).
   - [huggingface/transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0) — Optional on-demand browser semantic routing runtime (via `ember-nlu-kit`).
 - **Architectural & UI Interaction Inspiration**
   - [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) (MIT) — Inspiration for interactive UI motion, tactile card transitions, and micro-interaction patterns across the workspace.
